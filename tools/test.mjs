@@ -311,7 +311,7 @@ test('zip-only issue form parses and rejects file-host links', () => {
   const body = [
     '### Suggested collectionId', '', 'my-collection', '',
     '### Collection version', '', '1.0.0', '',
-    '### Card summary', '', 'A summary.', '',
+    '### Collection summary', '', 'A summary.', '',
     '### Content notes (optional)', '', 'Needs all DLC; Adult mods', '',
     '### Exported collection zip', '',
     '[x.zip](https://github.com/user-attachments/files/1/x.zip)',

@@ -5,7 +5,8 @@
 const FIELD_HEADINGS = {
   'Suggested collectionId': 'collectionId',
   'Collection version': 'version',
-  'Card summary': 'summary',
+  'Collection summary (optional)': 'summary',
+  'Collection summary': 'summary',
   'Content notes (optional)': 'contentNotes',
   'Exported collection zip': 'zip',
   'Confirmations': 'confirmations',
