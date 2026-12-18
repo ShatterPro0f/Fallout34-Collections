@@ -16,7 +16,11 @@ import {
   validateRegistry,
   writeGenerated,
 } from './lib/registry.mjs';
-import { classifyChangedFiles, ownershipErrors } from './lib/publish.mjs';
+import {
+  classifyChangedFiles,
+  ownershipErrors,
+  updateErrors,
+} from './lib/publish.mjs';
 
 // A minimal JPEG header carrying a 464x580 start-of-frame segment; the
 // checker reads dimensions from the header, so this is enough for tests.
@@ -278,4 +282,25 @@ test('ownership guardrails block hijack and transfer', () => {
   assert.ok(ownershipErrors({
     author: 'Mallory', baseOwner: null, submissionOwner: 'Maya',
   }).length > 0);
+});
+
+
+test('update guardrails require a version bump and stable listedAt', () => {
+  const base = { version: '1.2.0', listedAt: '2026-12-18' };
+  assert.deepEqual(updateErrors({
+    baseSubmission: base,
+    submission: { version: '1.3.0', listedAt: '2026-12-18' },
+  }), []);
+  assert.ok(updateErrors({
+    baseSubmission: base,
+    submission: { version: '1.2.0', listedAt: '2026-12-18' },
+  }).length > 0);
+  assert.ok(updateErrors({
+    baseSubmission: base,
+    submission: { version: '2.0.0', listedAt: '2027-01-01' },
+  }).length > 0);
+  assert.deepEqual(updateErrors({
+    baseSubmission: null,
+    submission: { version: '1.0.0', listedAt: '2026-12-18' },
+  }), []);
 });

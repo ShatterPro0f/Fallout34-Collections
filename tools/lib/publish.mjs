@@ -73,3 +73,29 @@ export function ownershipErrors({ author, baseOwner, submissionOwner }) {
   }
   return errors;
 }
+
+// An update must bump the version and keep the original listed date.
+// Without the bump, the release tag would collide with the published
+// version and users would never see the change as an update.
+export function updateErrors({ baseSubmission, submission }) {
+  if (!baseSubmission) return [];
+  const errors = [];
+  const parse = (version) => String(version).split('-')[0]
+    .split('.').map((part) => Number.parseInt(part, 10) || 0);
+  const base = parse(baseSubmission.version);
+  const next = parse(submission.version);
+  let greater = false;
+  for (let i = 0; i < 3; i += 1) {
+    if (next[i] > base[i]) { greater = true; break; }
+    if (next[i] < base[i]) break;
+  }
+  if (!greater) {
+    errors.push(`version ${submission.version} does not increase on `
+      + `the published ${baseSubmission.version}; bump the version`);
+  }
+  if (submission.listedAt !== baseSubmission.listedAt) {
+    errors.push('listedAt must stay the date the collection was '
+      + 'first listed');
+  }
+  return errors;
+}

@@ -17,7 +17,11 @@ import {
   releaseTag,
   sha256,
 } from './lib/registry.mjs';
-import { classifyChangedFiles, ownershipErrors } from './lib/publish.mjs';
+import {
+  classifyChangedFiles,
+  ownershipErrors,
+  updateErrors,
+} from './lib/publish.mjs';
 
 const token = process.env.GH_TOKEN;
 const repo = process.env.GITHUB_REPOSITORY;
@@ -124,12 +128,14 @@ if (!entry) {
 // Ownership: new slug belongs to its author; updates only from the
 // owner already recorded on main.
 let baseOwner = null;
+let baseSubmissionData = null;
 const baseSubmission = await api('GET',
   `/repos/${repo}/contents/collections/${slug}/submission.json?ref=main`);
 if (baseSubmission.status === 200) {
   const parsed = JSON.parse(Buffer.from(
     baseSubmission.data.content, 'base64').toString('utf8'));
   baseOwner = parsed.owner ?? null;
+  baseSubmissionData = parsed;
 } else if (baseSubmission.status !== 404) {
   await refuse(pr.number, ['could not read the current listing owner']);
 }
@@ -140,6 +146,13 @@ const ownerErrors = ownershipErrors({
 });
 if (ownerErrors.length > 0) {
   await refuse(pr.number, ownerErrors);
+}
+const versionErrors = updateErrors({
+  baseSubmission: baseSubmissionData,
+  submission: entry,
+});
+if (versionErrors.length > 0) {
+  await refuse(pr.number, versionErrors);
 }
 
 // Release first, merge second: a merged index must never point at a
