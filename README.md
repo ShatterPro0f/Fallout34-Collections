@@ -1,0 +1,110 @@
+# Fallout 34 Collections
+
+Community collections for **Fallout 34** (by Cobalt Mods), listed for the
+[Fallout 34 Support](https://github.com/ShatterPro0f/Fallout34-Vortex-Plugin)
+Vortex extension.
+
+This repository is the shelf the extension's Fallout 34 Collections tab
+browses: a public list of collections, their card pictures, and small
+collection files. It is data, not code — nothing here runs on your
+machine.
+
+## The promises
+
+- **No contact before consent.** The extension does not talk to GitHub at
+  all until you read a plain disclosure in Vortex and click Approve.
+  Refusing leaves browsing switched off, and importing a collection zip
+  by hand keeps working.
+- **No GitHub sign-in for browsing or installing, ever.** Approving
+  browsing is not signing in, creates no account, and asks for no
+  credentials. Reading this catalogue and installing collections from it
+  work with no GitHub account at all. A GitHub sign-in exists for exactly
+  one optional extra — publishing your own collection from the Workshop
+  tab — and only after you explicitly choose it there. Anyone who would
+  rather not sign in through the extension can submit manually in their
+  own browser instead.
+- **Nothing runs.** A collection file is a list and instructions: which
+  mods, from where, in what order. The mods themselves still download
+  from Nexus Mods or the source the creator chose, through Vortex's
+  normal flow. No mod files, no converted output, and no executables are
+  hosted here.
+- **A human is the gate.** Automated checks inspect every submission,
+  but a collection appears on the shelf only when a maintainer merges
+  it. Merging is publishing.
+
+## How it works
+
+- [`index.json`](index.json) holds the card information for every listed
+  collection. The extension downloads it once, caches it, and renders
+  the browse cards from it.
+- Each collection lives in `collections/<slug>/` with its manifest
+  (`collection.json`), card picture (`tile.jpg`, 464×580), submission
+  metadata (`submission.json`), and a generated `detail.json` holding
+  the full mod list for the in-Vortex detail view.
+- The installable collection zip is attached to a GitHub Release, one
+  release per collection version. The index records the zip's SHA-256
+  fingerprint; the extension verifies the download against it before
+  importing, so a swapped or corrupted file is caught.
+- `index.json` and every `detail.json` are **generated** from the
+  listing source files by `tools/generate.mjs`. Nobody hand-edits them;
+  the checker in CI fails a pull request where they do not match.
+
+## Submitting a collection
+
+Build and export your collection in Vortex first (Collections Workshop →
+Fallout 34 Wizard → Export). Then either:
+
+1. **Issue form (easiest):** open a
+   [Submit a collection](../../issues/new?template=submit-collection.yml)
+   issue, fill in the details, and attach the exported zip. A maintainer
+   turns it into a listing.
+2. **Pull request (direct):** add `collections/<slug>/` containing the
+   exported `collection.json`, the art as `tile.jpg` (464×580 JPEG), and
+   a `submission.json` (see
+   [`schema/submission.schema.json`](schema/submission.schema.json)),
+   run `node tools/generate.mjs`, then `node tools/validate.mjs`, and
+   open the pull request.
+
+Uploading straight from the Workshop tab is planned; until it ships, the
+two doors above are the way in. See [CONTRIBUTING.md](CONTRIBUTING.md)
+for the full rules.
+
+## Rules for listings
+
+- A collection zip contains a manifest and art only. No mod files, no
+  converted output, no executables, no scripts. This repository lists
+  pointers to other people's work; it does not redistribute it.
+- Collections must not carry the Fallout 34 base mod, the Fallout 34
+  Prerequisites collection, or any prerequisite mod. Every recipient
+  installs those first; the checker enforces this.
+- Download links inside a collection must be honest https links — no
+  link shorteners, no plain http.
+- Listing is at maintainer discretion. A listing can be removed at any
+  time; removal stops new downloads and never touches collections
+  already installed on anyone's machine.
+
+## Repository layout
+
+```
+index.json                  Generated card catalogue (do not hand-edit)
+collections/<slug>/
+  submission.json           Hand-written listing metadata
+  collection.json           The exported collection manifest
+  tile.jpg                  Card picture, 464x580 JPEG
+  detail.json               Generated full mod list (do not hand-edit)
+schema/                     Exact allowed shapes of the JSON files
+tools/
+  validate.mjs              The checker CI runs on every pull request
+  generate.mjs              Regenerates index.json and detail files
+  import-zip.mjs            Turns a submitted zip into a listing folder
+  test.mjs                  Checker tests (node --test tools/test.mjs)
+docs/
+  DESIGN.md                 How the registry works and why
+  MAINTAINER.md             Review, release, and security-settings runbook
+```
+
+## Status
+
+The registry is being set up. The shelf launches when real collections
+are listed and the extension's browsing side ships; until then the
+catalogue is intentionally empty rather than padded with placeholders.

@@ -1,0 +1,52 @@
+{
+  "$id": "https://github.com/ShatterPro0f/Fallout34-Collections/schema/submission.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "The one small file a creator or maintainer writes by hand for a listing, beside the exported collection.json and tile.jpg. Everything else is generated.",
+  "properties": {
+    "contentNotes": {
+      "description": "Optional plain notes shown on the card, for example adult-content or DLC requirements.",
+      "items": {
+        "maxLength": 120,
+        "minLength": 1,
+        "type": "string"
+      },
+      "maxItems": 8,
+      "type": "array"
+    },
+    "listedAt": {
+      "format": "date",
+      "type": "string"
+    },
+    "slug": {
+      "description": "Permanent identity of the collection; must match the folder name and never changes across versions.",
+      "maxLength": 80,
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+      "type": "string"
+    },
+    "summary": {
+      "description": "One or two plain sentences shown on the browse card.",
+      "maxLength": 280,
+      "minLength": 1,
+      "type": "string"
+    },
+    "updatedAt": {
+      "format": "date",
+      "type": "string"
+    },
+    "version": {
+      "description": "Collection version, bumped on every update.",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+(?:[-+][0-9A-Za-z.-]+)?$",
+      "type": "string"
+    }
+  },
+  "required": [
+    "slug",
+    "version",
+    "summary",
+    "listedAt",
+    "updatedAt"
+  ],
+  "title": "Fallout 34 Collections listing submission metadata",
+  "type": "object"
+}

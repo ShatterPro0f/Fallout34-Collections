@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Fallout 34 Support extension
+    url: https://github.com/ShatterPro0f/Fallout34-Vortex-Plugin
+    about: Problems with the extension itself, rather than a listing here.
+  - name: Report a security problem privately
+    url: https://github.com/ShatterPro0f/Fallout34-Collections/security/advisories/new
+    about: A listing or checker hole that could harm users. Please do not post it publicly.

@@ -1,0 +1,8 @@
+# Keeps the pinned GitHub Actions steps current. The checker itself
+# has no dependencies to watch.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
