@@ -8,6 +8,7 @@ const FIELD_HEADINGS = {
   'Card summary': 'summary',
   'Content notes (optional)': 'contentNotes',
   'Exported collection zip': 'zip',
+  'Confirmations': 'confirmations',
 };
 
 export function parseSubmissionIssue(body) {
@@ -46,6 +47,7 @@ export function parseSubmissionIssue(body) {
     summary: fields.summary?.trim(),
     contentNotes,
     zipUrl: attachment ? attachment[0] : null,
+    renamed: /\[x\][^\n]*renamed/i.test(fields.confirmations || ''),
   };
 }
 

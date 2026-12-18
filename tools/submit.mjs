@@ -141,7 +141,28 @@ const submission = {
 if (parsed.contentNotes.length > 0) {
   submission.contentNotes = parsed.contentNotes;
 }
+// Name continuity: the stamped ID is public, so anyone can copy it
+// into their own zip. The owning-account check already refuses
+// other accounts; this second lock refuses an update whose
+// collection name does not match the listing it claims to update,
+// unless the creator explicitly confirms a rename on the form.
+const nameErrors = [];
+if (baseSubmission) {
+  try {
+    const baseManifest = JSON.parse(fs.readFileSync(
+      path.join(dir, 'collection.json'), 'utf8'));
+    const normalize = (name) => String(name).trim().toLowerCase()
+      .replace(/\s+/g, ' ');
+    if (normalize(baseManifest.info.name)
+        !== normalize(manifest.info.name) && !parsed.renamed) {
+      nameErrors.push(`this updates "${baseManifest.info.name}" but `
+        + `the zip is named "${manifest.info.name}"; if you renamed `
+        + 'the collection, tick the rename confirmation on the form');
+    }
+  } catch { /* unreadable base manifest; checker reports it */ }
+}
 const guardrailErrors = [
+  ...nameErrors,
   ...validateSubmission(parsed.slug, submission),
   ...ownershipErrors({
     author,

@@ -90,6 +90,10 @@ body:
             Prerequisites collection, or any prerequisite mod.
           required: true
         - label: >-
+            Update only: I renamed this collection since its last
+            version (leave unticked for new collections and
+            same-name updates).
+        - label: >-
             I understand my collection's contents are my
             responsibility, listing does not verify that it works or
             that its description is accurate, and listing grants
