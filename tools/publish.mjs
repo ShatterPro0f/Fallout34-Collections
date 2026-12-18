@@ -303,6 +303,11 @@ if (merge.status !== 200) {
 
 // Belt and braces: close the submission issue explicitly, since a
 // custom squash commit message can swallow the closing keyword.
+// Delete the submission branch; merged branches are spent.
+if (pr.head?.ref?.startsWith('submission/')) {
+  await api('DELETE',
+    `/repos/${repo}/git/refs/heads/${pr.head.ref}`);
+}
 if (submissionIssue) {
   await api('PATCH',
     `/repos/${repo}/issues/${submissionIssue[1]}`,
