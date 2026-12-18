@@ -21,6 +21,7 @@ import {
   ownershipErrors,
   updateErrors,
 } from './lib/publish.mjs';
+import { parseSubmissionIssue } from './lib/submission.mjs';
 
 // A minimal JPEG header carrying a 464x580 start-of-frame segment; the
 // checker reads dimensions from the header, so this is enough for tests.
@@ -303,4 +304,24 @@ test('update guardrails require a version bump and stable listedAt', () => {
     baseSubmission: null,
     submission: { version: '1.0.0', listedAt: '2026-12-18' },
   }), []);
+});
+
+
+test('zip-only issue form parses and rejects file-host links', () => {
+  const body = [
+    '### Suggested slug', '', 'my-collection', '',
+    '### Collection version', '', '1.0.0', '',
+    '### Card summary', '', 'A summary.', '',
+    '### Content notes (optional)', '', 'Needs all DLC; Adult mods', '',
+    '### Exported collection zip', '',
+    '[x.zip](https://github.com/user-attachments/files/1/x.zip)',
+  ].join('\n');
+  const parsed = parseSubmissionIssue(body);
+  assert.deepEqual(parsed.errors, []);
+  assert.equal(parsed.slug, 'my-collection');
+  assert.deepEqual(parsed.contentNotes, ['Needs all DLC', 'Adult mods']);
+  const bad = parseSubmissionIssue(
+    body.replace('https://github.com/user-attachments/files/1/x.zip',
+      'https://example.com/x.zip'));
+  assert.ok(bad.errors.some((e) => e.includes('attach')));
 });

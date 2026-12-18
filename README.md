@@ -58,18 +58,13 @@ machine.
 Build and export your collection in Vortex first (Collections Workshop →
 Fallout 34 Wizard → Export). Then either:
 
-1. **Issue form (easiest):** open a
-   [Submit a collection](../../issues/new?template=submit-collection.yml)
-   issue, fill in the details, and attach the exported zip.
-2. **Pull request (direct):** add `collections/<slug>/` containing the
-   exported `collection.json`, the art as `tile.jpg` (464×580 JPEG), and
-   a `submission.json` (see
-   [`schema/submission.schema.json`](schema/submission.schema.json)),
-   run `node tools/generate.mjs`, then `node tools/validate.mjs`, and
-   open the pull request.
-
-Uploading straight from the Workshop tab is planned; until it ships, the
-two doors above are the way in. See [CONTRIBUTING.md](CONTRIBUTING.md)
+Open a [Submit a collection](../../issues/new?template=submit-collection.yml)
+issue, fill in the form, attach the exported zip, and submit. That is
+the whole process: file creation, index generation, checking,
+validation, and publishing happen automatically on our side. Nothing
+runs on the creator's machine and there is no pull request to open.
+Uploading straight from the Workshop tab is planned as the same
+zip-only flow with one click. See [CONTRIBUTING.md](CONTRIBUTING.md)
 for the full rules.
 
 ## Rules for listings

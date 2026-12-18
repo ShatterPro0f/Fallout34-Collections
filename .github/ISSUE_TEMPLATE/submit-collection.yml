@@ -8,8 +8,10 @@ body:
       value: |
         Build and export your collection in Vortex first (Collections
         Workshop → Fallout 34 Wizard → Export), then attach the
-        exported zip below. A maintainer inspects it, creates the
-        listing, and opens the pull request.
+        exported zip below and submit. That is the whole process:
+        file creation, checking, validation, and publishing all
+        happen automatically on our side. Nothing runs on your
+        machine beyond the export you already made.
 
         Browsing and installing collections never need a GitHub
         account. Submitting does, because the account is the identity
@@ -98,8 +100,9 @@ body:
             Prerequisites collection, or any prerequisite mod.
           required: true
         - label: >-
-            I understand listing is at maintainer discretion, and that
-            listing grants permission to host the manifest, art, and
-            collection zip here so the extension can show and
-            download it.
+            I understand my collection's contents are my
+            responsibility, listing does not verify that it works or
+            that its description is accurate, and listing grants
+            permission to host the manifest, art, and collection zip
+            here so the extension can show and download it.
           required: true
