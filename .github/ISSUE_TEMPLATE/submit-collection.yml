@@ -1,0 +1,105 @@
+name: Submit a collection
+description: Ask for a Fallout 34 collection to be listed on the shelf
+title: "[Collection] "
+labels: ["collection-submission"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Build and export your collection in Vortex first (Collections
+        Workshop → Fallout 34 Wizard → Export), then attach the
+        exported zip below. A maintainer inspects it, creates the
+        listing, and opens the pull request.
+
+        Browsing and installing collections never need a GitHub
+        account. Submitting does, because the account is the identity
+        and spam-control layer for the shelf.
+
+        Your collection must not carry the Fallout 34 base mod, the
+        Prerequisites collection, or any prerequisite mod — leave the
+        wizard's exclusions on. The zip must contain only
+        `collection.json` and `gameart.jpg`: no mod files, no
+        converted output, no executables.
+  - type: input
+    id: collection-name
+    attributes:
+      label: Collection name
+      description: Exactly as it appears in Vortex.
+    validations:
+      required: true
+  - type: input
+    id: author
+    attributes:
+      label: Author name
+      description: The name shown on the card.
+    validations:
+      required: true
+  - type: input
+    id: slug
+    attributes:
+      label: Suggested slug
+      description: >-
+        Permanent lowercase hyphenated identity, for example
+        capital-wasteland-overhaul. It never changes across versions.
+      placeholder: my-collection-name
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Collection version
+      placeholder: 1.0.0
+    validations:
+      required: true
+  - type: textarea
+    id: summary
+    attributes:
+      label: Card summary
+      description: One or two plain sentences, at most 280 characters.
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: Description
+      description: >-
+        What the collection does, what it needs, and anything a user
+        should know before installing. Plain text.
+    validations:
+      required: true
+  - type: input
+    id: content-notes
+    attributes:
+      label: Content notes (optional)
+      description: >-
+        Short plain notes for the card, separated by semicolons, for
+        example "Contains adult-content mods; Needs all DLC".
+  - type: textarea
+    id: zip
+    attributes:
+      label: Exported collection zip
+      description: >-
+        Drag the exported .zip file into this box so it attaches to
+        the issue. Do not link to a file host instead.
+      placeholder: Drag and drop your exported collection zip here.
+    validations:
+      required: true
+  - type: checkboxes
+    id: confirmations
+    attributes:
+      label: Confirmations
+      options:
+        - label: >-
+            The zip is the untouched Vortex export and contains only
+            collection.json and gameart.jpg.
+          required: true
+        - label: >-
+            The collection does not carry the Fallout 34 base mod, the
+            Prerequisites collection, or any prerequisite mod.
+          required: true
+        - label: >-
+            I understand listing is at maintainer discretion, and that
+            listing grants permission to host the manifest, art, and
+            collection zip here so the extension can show and
+            download it.
+          required: true

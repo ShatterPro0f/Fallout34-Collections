@@ -1,0 +1,8 @@
+# Generated release zips are attached to GitHub Releases, never
+# committed.
+dist/
+*.zip
+
+# Local scratch
+.DS_Store
+Thumbs.db
