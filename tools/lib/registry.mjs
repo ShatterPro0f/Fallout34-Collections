@@ -1,8 +1,8 @@
 // Shared registry logic for the Fallout34-Collections repository.
 //
-// Source of truth for a listing is collections/<slug>/submission.json,
-// collections/<slug>/collection.json, and collections/<slug>/tile.jpg.
-// index.json and each collections/<slug>/detail.json are generated from
+// Source of truth for a listing is collections/<collection-id>/submission.json,
+// collections/<collection-id>/collection.json, and collections/<collection-id>/tile.jpg.
+// index.json and each collections/<collection-id>/detail.json are generated from
 // those files by tools/generate.mjs and must never be hand-edited.
 //
 // The collection zip attached to a GitHub Release is also generated
@@ -22,7 +22,7 @@ export const MAX_TILE_BYTES = 200 * 1024;
 export const MAX_MANIFEST_BYTES = 2 * 1024 * 1024;
 export const MAX_ZIP_BYTES = 4 * 1024 * 1024;
 
-const SLUG_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+const COLLECTION_ID_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const VERSION_RE = /^[0-9]+\.[0-9]+\.[0-9]+(?:[-+][0-9A-Za-z.-]+)?$/;
 const DATE_RE = /^[0-9]{4}-[0-9]{2}-[0-9]{2}$/;
 const SHA256_RE = /^[a-f0-9]{64}$/;
@@ -34,10 +34,11 @@ const SHORTENER_HOSTS = new Set([
   'rebrand.ly', 'shorturl.at', 'cutt.ly', 'rb.gy', 'tiny.cc', 's.id',
 ]);
 
-// Mods that ship with the Fallout 34 Prerequisites collection, its
-// recommended set, its dependencies, and ticked optional-component
-// prerequisites. A listed collection must not carry them again; every
-// recipient installs prerequisites first. Keyed "<domain>:<nexus mod id>".
+// The REQUIRED mods of the Fallout 34 Prerequisites collection. A
+// listed collection must not carry these (or the base mod): they are
+// pinned to exact versions, and a second copy at a different version
+// would confuse the system. Recommended and optional prerequisite
+// mods are fine to include. Keyed "<domain>:<nexus mod id>".
 export const PREREQUISITE_NEXUS_IDS = new Set([
   // Required Fallout 4 prerequisites.
   'fallout4:42147', 'fallout4:47327', 'fallout4:29447', 'fallout4:47359',
@@ -47,15 +48,6 @@ export const PREREQUISITE_NEXUS_IDS = new Set([
   // Required Fallout 3 / New Vegas source mods.
   'newvegas:35794', 'newvegas:74295', 'fallout3:25911', 'fallout3:5573',
   'fallout3:8069',
-  // Recommended prerequisites.
-  'fallout4:11734', 'fallout4:57321', 'fallout4:4472', 'fallout4:99130',
-  'fallout4:15466', 'fallout4:15908', 'fallout3:566',
-  // Dependencies of required mods.
-  'fallout4:3938', 'fallout4:29568',
-  // Optional-component prerequisites.
-  'fallout4:80425', 'fallout4:105090', 'fallout4:29119', 'fallout4:6962',
-  'fallout4:89337', 'fallout4:74160', 'fallout4:69798', 'fallout4:108394',
-  'fallout4:109515',
 ]);
 
 // Name phrases for the same set, so an external copy of a prerequisite
@@ -67,10 +59,7 @@ const PREREQUISITE_NAME_PHRASES = [
   'levelupmenuex', 'mod configuration menu', 'screen space reflections',
   'ssr fixes', 'workshop framework', 'interior lighting overhaul',
   'mesh improvement mod', 'atmos interior lighting', 'dc interiors',
-  'street lights', 'campsite simple wasteland camping', 'reactor enb',
-  'true storms', 'upscaling dlss', 'vivid weathers', 'weather synergy',
-  'custom vector maps', 'pppl', 'pipboytabs', 'karma', 'f4se menu framework',
-  'fallsouls', 'outcast paintjob', 'nvss', 'fallout 34 prerequisites',
+  'street lights', 'fallout 34 prerequisites',
 ];
 
 function isPlainObject(value) {
@@ -145,16 +134,16 @@ function checkHttpsUrl(errors, label, value) {
   return url;
 }
 
-export function validateSubmission(slug, submission) {
+export function validateSubmission(collectionId, submission) {
   const errors = [];
-  if (!SLUG_RE.test(slug) || slug.length > 80) {
-    fail(errors, `slug "${slug}" must be lowercase words joined by hyphens`);
+  if (!COLLECTION_ID_RE.test(collectionId) || collectionId.length > 80) {
+    fail(errors, `collectionId "${collectionId}" must be lowercase words joined by hyphens`);
   }
   if (!isPlainObject(submission)) {
-    return [`collections/${slug}/submission.json must contain a JSON object`];
+    return [`collections/${collectionId}/submission.json must contain a JSON object`];
   }
   const allowed = new Set([
-    'slug', 'owner', 'version', 'summary', 'listedAt', 'updatedAt',
+    'collectionId', 'owner', 'version', 'summary', 'listedAt', 'updatedAt',
     'contentNotes',
   ]);
   for (const key of Object.keys(submission)) {
@@ -162,8 +151,8 @@ export function validateSubmission(slug, submission) {
       fail(errors, `submission.json has unknown field "${key}"`);
     }
   }
-  if (submission.slug !== slug) {
-    fail(errors, `submission.json slug must match its folder name "${slug}"`);
+  if (submission.collectionId !== collectionId) {
+    fail(errors, `submission.json collectionId must match its folder name "${collectionId}"`);
   }
   if (typeof submission.owner !== 'string'
       || !/^[A-Za-z0-9](?:[A-Za-z0-9-]{0,37}[A-Za-z0-9])?$/.test(submission.owner)
@@ -225,7 +214,7 @@ function validateMod(mod, index, errors) {
   let prerequisiteReported = false;
   for (const phrase of PREREQUISITE_NAME_PHRASES) {
     if (names.some((name) => name === phrase || name.startsWith(`${phrase} `))) {
-      fail(errors, `${label} ("${mod.name}") is a Fallout 34 prerequisite and must not be carried by a listed collection`);
+      fail(errors, `${label} ("${mod.name}") is a required Fallout 34 prerequisite and must not be carried by a listed collection`);
       prerequisiteReported = true;
       break;
     }
@@ -250,7 +239,7 @@ function validateMod(mod, index, errors) {
       fail(errors, `${label}.source.modId must be a positive Nexus mod id`);
     } else if (!prerequisiteReported
         && PREREQUISITE_NEXUS_IDS.has(`${mod.domainName}:${source.modId}`)) {
-      fail(errors, `${label} ("${mod.name}") is a Fallout 34 prerequisite and must not be carried by a listed collection`);
+      fail(errors, `${label} ("${mod.name}") is a required Fallout 34 prerequisite and must not be carried by a listed collection`);
     }
     if (source.fileId !== undefined
         && (!Number.isInteger(source.fileId) || source.fileId <= 0)) {
@@ -344,11 +333,11 @@ export function validateManifest(manifest) {
     });
   }
 
-  const stamped = manifest.fallout34?.registry?.slug;
+  const stamped = manifest.fallout34?.registry?.collectionId;
   if (stamped !== undefined
-      && (typeof stamped !== 'string' || !SLUG_RE.test(stamped)
+      && (typeof stamped !== 'string' || !COLLECTION_ID_RE.test(stamped)
         || stamped.length > 80)) {
-    fail(errors, 'fallout34.registry.slug must be lowercase words '
+    fail(errors, 'fallout34.registry.collectionId must be lowercase words '
       + 'joined by hyphens');
   }
 
@@ -577,17 +566,17 @@ export function sha256(buffer) {
   return createHash('sha256').update(buffer).digest('hex');
 }
 
-export function releaseTag(slug, version) {
-  return `${slug}-v${version}`;
+export function releaseTag(collectionId, version) {
+  return `${collectionId}-v${version}`;
 }
 
-export function releaseAssetName(slug, version) {
-  return `${slug}-${version}.zip`;
+export function releaseAssetName(collectionId, version) {
+  return `${collectionId}-${version}.zip`;
 }
 
-export function downloadUrl(slug, version) {
+export function downloadUrl(collectionId, version) {
   return `https://github.com/${REPO}/releases/download/`
-    + `${releaseTag(slug, version)}/${releaseAssetName(slug, version)}`;
+    + `${releaseTag(collectionId, version)}/${releaseAssetName(collectionId, version)}`;
 }
 
 function canonicalJson(value) {
@@ -610,7 +599,7 @@ function readJsonFile(filePath, errors, label) {
   }
 }
 
-function buildDetail(slug, submission, manifest, download) {
+function buildDetail(collectionId, submission, manifest, download) {
   const mods = manifest.mods.map((mod) => {
     const entry = {
       name: mod.name,
@@ -637,7 +626,7 @@ function buildDetail(slug, submission, manifest, download) {
   });
   const detail = {
     formatVersion: FORMAT_VERSION,
-    slug,
+    collectionId,
     name: manifest.info.name,
     author: manifest.info.author,
     owner: submission.owner,
@@ -649,7 +638,7 @@ function buildDetail(slug, submission, manifest, download) {
     modCount: mods.length,
     requiredCount: mods.filter((mod) => !mod.optional).length,
     recommendedCount: mods.filter((mod) => mod.optional).length,
-    tile: `collections/${slug}/tile.jpg`,
+    tile: `collections/${collectionId}/tile.jpg`,
     download,
     mods,
   };
@@ -668,9 +657,9 @@ function buildDetail(slug, submission, manifest, download) {
   return detail;
 }
 
-function buildIndexEntry(slug, submission, manifest, download) {
+function buildIndexEntry(collectionId, submission, manifest, download) {
   const entry = {
-    slug,
+    collectionId,
     name: manifest.info.name,
     author: manifest.info.author,
     owner: submission.owner,
@@ -682,8 +671,8 @@ function buildIndexEntry(slug, submission, manifest, download) {
     requiredCount: manifest.mods.filter((mod) => !mod.optional).length,
     recommendedCount: manifest.mods.filter((mod) => mod.optional).length,
     sizeBytes: download.sizeBytes,
-    tile: `collections/${slug}/tile.jpg`,
-    detail: `collections/${slug}/detail.json`,
+    tile: `collections/${collectionId}/tile.jpg`,
+    detail: `collections/${collectionId}/detail.json`,
     download,
   };
   if (submission.contentNotes && submission.contentNotes.length > 0) {
@@ -694,30 +683,30 @@ function buildIndexEntry(slug, submission, manifest, download) {
 
 // Loads every listing under collections/, validates the source files, and
 // computes the generated index, detail files, and release zips. Returns
-// { errors, index, details: Map<slug, object>, zips: Map<slug, Buffer> }.
+// { errors, index, details: Map<collectionId, object>, zips: Map<collectionId, Buffer> }.
 export function loadRegistry(root) {
   const errors = [];
   const details = new Map();
   const zips = new Map();
   const entries = [];
   const collectionsDir = path.join(root, 'collections');
-  let slugs = [];
+  let collectionIds = [];
   if (fs.existsSync(collectionsDir)) {
-    slugs = fs.readdirSync(collectionsDir, { withFileTypes: true })
+    collectionIds = fs.readdirSync(collectionsDir, { withFileTypes: true })
       .filter((entry) => entry.isDirectory())
       .map((entry) => entry.name)
       .sort();
   }
 
-  for (const slug of slugs) {
-    const dir = path.join(collectionsDir, slug);
+  for (const collectionId of collectionIds) {
+    const dir = path.join(collectionsDir, collectionId);
     const allowedFiles = new Set([
       'submission.json', 'collection.json', 'tile.jpg', 'detail.json',
     ]);
     for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
       if (!entry.isFile() || !allowedFiles.has(entry.name)) {
         errors.push(
-          `collections/${slug}/${entry.name} is not allowed; a listing `
+          `collections/${collectionId}/${entry.name} is not allowed; a listing `
           + 'folder holds only submission.json, collection.json, tile.jpg, '
           + 'and the generated detail.json',
         );
@@ -726,7 +715,7 @@ export function loadRegistry(root) {
 
     const submission = readJsonFile(
       path.join(dir, 'submission.json'), errors,
-      `collections/${slug}/submission.json`,
+      `collections/${collectionId}/submission.json`,
     );
     const manifestPath = path.join(dir, 'collection.json');
     let manifestBuffer = null;
@@ -734,35 +723,35 @@ export function loadRegistry(root) {
     try {
       manifestBuffer = fs.readFileSync(manifestPath);
       if (manifestBuffer.length > MAX_MANIFEST_BYTES) {
-        errors.push(`collections/${slug}/collection.json is too large`);
+        errors.push(`collections/${collectionId}/collection.json is too large`);
       }
       manifest = JSON.parse(manifestBuffer.toString('utf8'));
     } catch (error) {
       errors.push(
-        `collections/${slug}/collection.json is missing or not valid JSON: ${error.message}`,
+        `collections/${collectionId}/collection.json is missing or not valid JSON: ${error.message}`,
       );
     }
     let tileBuffer = null;
     try {
       tileBuffer = fs.readFileSync(path.join(dir, 'tile.jpg'));
     } catch {
-      errors.push(`collections/${slug}/tile.jpg is missing`);
+      errors.push(`collections/${collectionId}/tile.jpg is missing`);
     }
 
     const before = errors.length;
     if (submission) {
-      for (const error of validateSubmission(slug, submission)) {
-        errors.push(`collections/${slug}: ${error}`);
+      for (const error of validateSubmission(collectionId, submission)) {
+        errors.push(`collections/${collectionId}: ${error}`);
       }
     }
     if (manifest) {
       for (const error of validateManifest(manifest)) {
-        errors.push(`collections/${slug}: ${error}`);
+        errors.push(`collections/${collectionId}: ${error}`);
       }
     }
     if (tileBuffer) {
       for (const error of validateTile(tileBuffer)) {
-        errors.push(`collections/${slug}: ${error}`);
+        errors.push(`collections/${collectionId}: ${error}`);
       }
     }
     if (errors.length !== before || !submission || !manifest || !tileBuffer) {
@@ -771,16 +760,16 @@ export function loadRegistry(root) {
 
     const zip = buildCollectionZip(manifestBuffer, tileBuffer);
     const download = {
-      url: downloadUrl(slug, submission.version),
+      url: downloadUrl(collectionId, submission.version),
       sha256: sha256(zip),
       sizeBytes: zip.length,
     };
-    zips.set(slug, zip);
-    details.set(slug, buildDetail(slug, submission, manifest, download));
-    entries.push(buildIndexEntry(slug, submission, manifest, download));
+    zips.set(collectionId, zip);
+    details.set(collectionId, buildDetail(collectionId, submission, manifest, download));
+    entries.push(buildIndexEntry(collectionId, submission, manifest, download));
   }
 
-  entries.sort((a, b) => a.slug.localeCompare(b.slug));
+  entries.sort((a, b) => a.collectionId.localeCompare(b.collectionId));
   return {
     errors,
     index: { formatVersion: FORMAT_VERSION, collections: entries },
@@ -811,14 +800,14 @@ export function validateRegistry(root) {
   const { errors, index, details } = loadRegistry(root);
   if (errors.length === 0) {
     compareGeneratedFile(root, 'index.json', index, errors);
-    for (const [slug, detail] of details) {
+    for (const [collectionId, detail] of details) {
       compareGeneratedFile(
-        root, `collections/${slug}/detail.json`, detail, errors,
+        root, `collections/${collectionId}/detail.json`, detail, errors,
       );
     }
     // A detail file without a listing, or an index entry without a
     // folder, is caught by the byte comparison above; also reject stray
-    // generated files for slugs that no longer exist.
+    // generated files for collectionIds that no longer exist.
     const collectionsDir = path.join(root, 'collections');
     if (fs.existsSync(collectionsDir)) {
       for (const entry of fs.readdirSync(collectionsDir, { withFileTypes: true })) {
@@ -839,9 +828,9 @@ export function writeGenerated(root) {
   const { errors, index, details, zips } = loadRegistry(root);
   if (errors.length > 0) return { errors, index, details, zips };
   fs.writeFileSync(path.join(root, 'index.json'), canonicalJson(index));
-  for (const [slug, detail] of details) {
+  for (const [collectionId, detail] of details) {
     fs.writeFileSync(
-      path.join(root, 'collections', slug, 'detail.json'),
+      path.join(root, 'collections', collectionId, 'detail.json'),
       canonicalJson(detail),
     );
   }

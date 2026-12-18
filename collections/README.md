@@ -1,9 +1,9 @@
 # Collections
 
-One folder per listed collection, named by its permanent slug:
+One folder per listed collection, named by its permanent collectionId:
 
 ```
-collections/<slug>/
+collections/<collection-id>/
   submission.json   Hand-written listing metadata (version, summary, dates)
   collection.json   The exported collection manifest, unchanged
   tile.jpg          Card picture, 464x580 JPEG, at most 200 KB

@@ -10,9 +10,14 @@ is no hidden second step.
 2. Test the round trip yourself if you can: import the zip into a fresh
    profile and Resume it. A collection that only works on the machine
    that made it helps nobody.
-3. Make sure the collection does **not** carry the Fallout 34 base mod,
-   the Prerequisites collection, or any prerequisite mod. The wizard
-   excludes those by default; leave the exclusions on. The automated
+3. Make sure the collection does **not** carry the Fallout 34 base mod
+   or the **required** mods from the Prerequisites collection. Those
+   are the only exclusions: the required prerequisites are pinned to
+   exact versions, and a second copy inside your collection at a
+   different version would confuse the system. Recommended and
+   optional prerequisite mods are fine to include if your collection
+   wants them. The wizard excludes the base mod and required
+   prerequisites by default; leave the exclusions on. The automated
    checker rejects listings that carry them.
 4. Card art is 464×580 portrait. The Collection Art tab in Vortex
    produces exactly that.
@@ -28,7 +33,7 @@ for you to open. If a check fails, the bot comments on your issue
 saying exactly why; fix the form or the export and submit again.
 
 Your GitHub account is the listing's owner identity: only that
-account can publish updates to your slug. Browsing and installing
+account can publish updates to your collection ID. Browsing and installing
 collections never need a GitHub account; the account is only for
 submitting, as the identity and spam-control layer for the shelf.
 
@@ -37,16 +42,17 @@ verify that it works or that its description is accurate.
 
 ## Updating a collection
 
-Same form, same slug, higher version, new exported zip. Only the
+Same form, same collection ID, higher version, new exported zip. Only the
 owning GitHub account can update a listing. Users' installed copies
-stay connected to the listing through the slug.
+stay connected to the listing through the collection ID.
 
 ## What gets rejected
 
 - Anything in the zip beyond `collection.json` and art — mod files,
   converted output, executables, scripts, nested folders.
-- The base mod, the Prerequisites collection, or any prerequisite mod
-  carried inside the collection.
+- The Fallout 34 base mod or a required Prerequisites mod carried
+  inside the collection. (Recommended and optional prerequisite mods
+  are allowed.)
 - Malformed mod sources: Nexus entries without a real mod id, exact
   version policy without a file id, plain-http links, link shorteners,
   or links hiding their destination.

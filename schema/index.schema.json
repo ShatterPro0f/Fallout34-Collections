@@ -80,7 +80,7 @@
           "minimum": 1,
           "type": "integer"
         },
-        "slug": {
+        "collectionId": {
           "maxLength": 80,
           "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
           "type": "string"
@@ -104,7 +104,7 @@
         }
       },
       "required": [
-        "slug",
+        "collectionId",
         "name",
         "author",
         "summary",

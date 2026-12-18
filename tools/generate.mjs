@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Regenerates index.json and every collections/<slug>/detail.json from
+// Regenerates index.json and every collections/<collection-id>/detail.json from
 // the listing source files. Creators and maintainers run this instead of
 // hand-editing the generated files.
 //
@@ -38,8 +38,8 @@ console.log(`Generated index.json with ${index.collections.length} collection(s)
 if (releaseDir) {
   fs.mkdirSync(releaseDir, { recursive: true });
   for (const entry of index.collections) {
-    const name = releaseAssetName(entry.slug, entry.version);
-    fs.writeFileSync(path.join(releaseDir, name), zips.get(entry.slug));
+    const name = releaseAssetName(entry.collectionId, entry.version);
+    fs.writeFileSync(path.join(releaseDir, name), zips.get(entry.collectionId));
     console.log(`  wrote ${path.join(path.basename(releaseDir), name)} `
       + `(sha256 ${entry.download.sha256})`);
   }

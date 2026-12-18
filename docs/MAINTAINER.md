@@ -43,11 +43,18 @@ Add a ruleset (or classic branch protection) for `main`:
   including the owner — this prevents accidents as much as attacks.
   (The very first starter commit is the one exception, made before the
   ruleset exists.)
-- Require at least one approving review, dismiss stale approvals when
+- Require **zero** approving reviews, dismiss stale approvals when
   new commits are pushed, and require review from a code owner.
-  `.github/CODEOWNERS` names only the trust files (`schema/`, `tools/`,
-  `.github/`, `docs/`), so collection submissions are approved by the
-  publish bot while trust changes still wait for the maintainer.
+  Zero is deliberate: the submit bot opens listing pull requests and
+  the publish bot merges them, but both are the same
+  `github-actions[bot]` identity and GitHub refuses self-approval,
+  so a one-approval rule would stall every zip submission waiting
+  for a human. `.github/CODEOWNERS` names only the trust files
+  (`schema/`, `tools/`, `.github/`, `docs/`), so listing pull
+  requests merge on the automated checks while trust changes still
+  wait for the maintainer's code-owner review. Only accounts with
+  write access can merge at all, so a stranger's pull request still
+  cannot land without the publish bot's guardrails passing.
 - Require the **Validate registry** check to pass before merging.
 - Block force pushes and branch deletion. History cannot be rewritten
   or erased, so anything ever published stays auditable.
@@ -105,7 +112,7 @@ Issue-form submissions still need a maintainer to turn the zip into a
 listing pull request:
 
 ```text
-node tools/import-zip.mjs <submitted.zip> --slug <slug> \
+node tools/import-zip.mjs <submitted.zip> --collectionId <collection-id> \
   --owner <creator-github-username> --version <x.y.z> \
   --summary "<summary>"
 node tools/validate.mjs
@@ -118,15 +125,15 @@ passes.
 
 ## Release zips
 
-One release per collection version, tagged `<slug>-v<version>`, with
-one asset named `<slug>-<version>.zip`. The publish bot creates it
+One release per collection version, tagged `<collection-id>-v<version>`, with
+one asset named `<collection-id>-<version>.zip`. The publish bot creates it
 before merging, generated deterministically so its hash matches the
 index. If a pull request is rejected after its release was created,
 delete the release and its tag.
 
 ## Removing a listing
 
-Merge a change that deletes `collections/<slug>/` and regenerates the
+Merge a change that deletes `collections/<collection-id>/` and regenerates the
 index. The next catalogue refresh drops the card. Already-installed
 collections on users' machines are untouched — removal stops new
 downloads; it does not reach into anyone's Vortex. Delete the

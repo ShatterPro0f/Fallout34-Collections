@@ -41,7 +41,7 @@ machine.
 - [`index.json`](index.json) holds the card information for every listed
   collection. The extension downloads it once, caches it, and renders
   the browse cards from it.
-- Each collection lives in `collections/<slug>/` with its manifest
+- Each collection lives in `collections/<collection-id>/` with its manifest
   (`collection.json`), card picture (`tile.jpg`, 464×580), submission
   metadata (`submission.json`), and a generated `detail.json` holding
   the full mod list for the in-Vortex detail view.
@@ -85,7 +85,7 @@ for the full rules.
 
 ```
 index.json                  Generated card catalogue (do not hand-edit)
-collections/<slug>/
+collections/<collection-id>/
   submission.json           Hand-written listing metadata
   collection.json           The exported collection manifest
   tile.jpg                  Card picture, 464x580 JPEG

@@ -19,12 +19,12 @@
       "type": "string"
     },
     "owner": {
-      "description": "GitHub username of the listing owner. Only this account can publish updates to the slug.",
+      "description": "GitHub username of the listing owner. Only this account can publish updates to the collection ID.",
       "maxLength": 39,
       "pattern": "^[A-Za-z0-9](?:[A-Za-z0-9-]{0,37}[A-Za-z0-9])?$",
       "type": "string"
     },
-    "slug": {
+    "collectionId": {
       "description": "Permanent identity of the collection; must match the folder name and never changes across versions.",
       "maxLength": 80,
       "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
@@ -47,7 +47,7 @@
     }
   },
   "required": [
-    "slug",
+    "collectionId",
     "owner",
     "version",
     "summary",

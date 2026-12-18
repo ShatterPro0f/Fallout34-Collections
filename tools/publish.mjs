@@ -123,7 +123,7 @@ for (let page = 1; ; page += 1) {
   if (result.data.length < 100) break;
 }
 
-const { slug, errors: pathErrors } = classifyChangedFiles(files);
+const { collectionId, errors: pathErrors } = classifyChangedFiles(files);
 if (pathErrors.length > 0) {
   await refuse(pr.number, pathErrors);
 }
@@ -135,18 +135,18 @@ if (registry.errors.length > 0) {
   await refuse(pr.number, registry.errors.slice(0, 10));
 }
 const entry = registry.index.collections.find(
-  (collection) => collection.slug === slug);
+  (collection) => collection.collectionId === collectionId);
 if (!entry) {
   await refuse(pr.number,
-    [`listing "${slug}" is not in the generated index`]);
+    [`listing "${collectionId}" is not in the generated index`]);
 }
 
-// Ownership: new slug belongs to its author; updates only from the
+// Ownership: new collectionId belongs to its author; updates only from the
 // owner already recorded on main.
 let baseOwner = null;
 let baseSubmissionData = null;
 const baseSubmission = await api('GET',
-  `/repos/${repo}/contents/collections/${slug}/submission.json?ref=main`);
+  `/repos/${repo}/contents/collections/${collectionId}/submission.json?ref=main`);
 if (baseSubmission.status === 200) {
   const parsed = JSON.parse(Buffer.from(
     baseSubmission.data.content, 'base64').toString('utf8'));
@@ -181,9 +181,9 @@ if (versionErrors.length > 0) {
 // Release first, merge second: a merged index must never point at a
 // release that does not exist. Reuse an identical release left by an
 // earlier partial run; refuse a conflicting one.
-const tag = releaseTag(slug, entry.version);
-const assetName = releaseAssetName(slug, entry.version);
-const zip = registry.zips.get(slug);
+const tag = releaseTag(collectionId, entry.version);
+const assetName = releaseAssetName(collectionId, entry.version);
+const zip = registry.zips.get(collectionId);
 if (!zip || sha256(zip) !== entry.download.sha256
     || zip.length !== entry.download.sizeBytes) {
   await refuse(pr.number,
@@ -258,16 +258,32 @@ for (let attempt = 0; attempt < 30; attempt += 1) {
 // Approve and merge, pinned to the validated commit. If the branch
 // moved since validation, GitHub rejects the merge and the new commit
 // gets its own validation and publish run.
-const review = await api('POST', `/repos/${repo}/pulls/${pr.number}/reviews`, {
-  event: 'APPROVE',
-  body: 'Automated checks passed: registry validation, one listing '
-    + 'folder, listing ownership, and release hash. Collection '
-    + "contents are the creator's responsibility.",
-});
-if (review.status !== 200) {
-  await refuse(pr.number,
-    ['could not approve; is "Allow GitHub Actions to create and '
-    + 'approve pull requests" enabled?']);
+//
+// Bot-opened pull requests cannot be approved here: the submit bot
+// and this bot are the same github-actions[bot] identity, and GitHub
+// refuses self-approval. The ruleset therefore requires zero
+// approvals plus code-owner review — listing pull requests (no code
+// owner) merge on the checks above, trust-file changes still wait
+// for the maintainer. Human-opened listing pull requests still get
+// the bot's approval as a visible record.
+if (botOpened) {
+  await api('POST', `/repos/${repo}/issues/${pr.number}/comments`, {
+    body: 'Automated checks passed: registry validation, one listing '
+      + 'folder, listing ownership, and release hash. Collection '
+      + "contents are the creator's responsibility.",
+  });
+} else {
+  const review = await api('POST', `/repos/${repo}/pulls/${pr.number}/reviews`, {
+    event: 'APPROVE',
+    body: 'Automated checks passed: registry validation, one listing '
+      + 'folder, listing ownership, and release hash. Collection '
+      + "contents are the creator's responsibility.",
+  });
+  if (review.status !== 200) {
+    await refuse(pr.number,
+      ['could not approve; is "Allow GitHub Actions to create and '
+      + 'approve pull requests" enabled?']);
+  }
 }
 
 const merge = await api('PUT', `/repos/${repo}/pulls/${pr.number}/merge`, {
@@ -282,5 +298,5 @@ if (merge.status !== 200) {
     + 'regenerate, and push again']);
 }
 
-console.log(`Published ${slug} ${entry.version}: release ${tag}, `
+console.log(`Published ${collectionId} ${entry.version}: release ${tag}, `
   + `pull request #${pr.number} merged.`);

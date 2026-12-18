@@ -9,10 +9,10 @@ const LISTING_FILE_RE =
 // the generated index. No deletions, no renames, nothing else.
 export function classifyChangedFiles(files) {
   const errors = [];
-  const slugs = new Set();
+  const collectionIds = new Set();
   let touchesIndex = false;
   if (!Array.isArray(files) || files.length === 0) {
-    return { slug: null, errors: ['pull request changes no files'] };
+    return { collectionId: null, errors: ['pull request changes no files'] };
   }
   if (files.length > 5) {
     errors.push(`pull request changes ${files.length} files; a listing `
@@ -37,22 +37,22 @@ export function classifyChangedFiles(files) {
         + 'only collection submissions publish automatically');
       continue;
     }
-    slugs.add(match[1]);
+    collectionIds.add(match[1]);
   }
-  if (slugs.size !== 1) {
+  if (collectionIds.size !== 1) {
     errors.push('pull request must touch exactly one collection folder');
   }
   if (!touchesIndex) {
     errors.push('pull request does not update the generated index.json');
   }
   return {
-    slug: slugs.size === 1 ? [...slugs][0] : null,
+    collectionId: collectionIds.size === 1 ? [...collectionIds][0] : null,
     errors,
   };
 }
 
 // New listing: the submission's owner must be the pull request author,
-// so nobody can register a slug in someone else's name. Update: the
+// so nobody can register a collection ID in someone else's name. Update: the
 // author must be the owner already recorded on main, and the owner
 // field cannot change hands through automation.
 export function ownershipErrors({ author, baseOwner, submissionOwner }) {

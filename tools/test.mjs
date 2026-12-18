@@ -109,7 +109,7 @@ function makeRegistry(mutate) {
     { recursive: true });
   const manifest = sampleManifest();
   const submission = {
-    slug: 'sample-collection',
+    collectionId: 'sample-collection',
     owner: 'SampleOwner',
     version: '1.0.0',
     summary: 'A sample collection for checker tests.',
@@ -248,7 +248,7 @@ test('publish guardrails accept one listing plus index', () => {
   ];
   const result = classifyChangedFiles(files);
   assert.deepEqual(result.errors, []);
-  assert.equal(result.slug, 'sample');
+  assert.equal(result.collectionId, 'sample');
 });
 
 test('publish guardrails refuse trust files, deletions, two listings', () => {
@@ -309,7 +309,7 @@ test('update guardrails require a version bump and stable listedAt', () => {
 
 test('zip-only issue form parses and rejects file-host links', () => {
   const body = [
-    '### Suggested slug', '', 'my-collection', '',
+    '### Suggested collectionId', '', 'my-collection', '',
     '### Collection version', '', '1.0.0', '',
     '### Card summary', '', 'A summary.', '',
     '### Content notes (optional)', '', 'Needs all DLC; Adult mods', '',
@@ -318,7 +318,7 @@ test('zip-only issue form parses and rejects file-host links', () => {
   ].join('\n');
   const parsed = parseSubmissionIssue(body);
   assert.deepEqual(parsed.errors, []);
-  assert.equal(parsed.slug, 'my-collection');
+  assert.equal(parsed.collectionId, 'my-collection');
   assert.deepEqual(parsed.contentNotes, ['Needs all DLC', 'Adult mods']);
   const bad = parseSubmissionIssue(
     body.replace('https://github.com/user-attachments/files/1/x.zip',

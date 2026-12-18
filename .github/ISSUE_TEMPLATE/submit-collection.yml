@@ -87,7 +87,7 @@ body:
           required: true
         - label: >-
             The collection does not carry the Fallout 34 base mod, the
-            Prerequisites collection, or any prerequisite mod.
+            required mods from the Prerequisites collection.
           required: true
         - label: >-
             Update only: I renamed this collection since its last

@@ -26,7 +26,7 @@ import {
   writeGenerated,
 } from './lib/registry.mjs';
 import { ownershipErrors, updateErrors } from './lib/publish.mjs';
-import { parseSubmissionIssue, resolveSlug } from './lib/submission.mjs';
+import { parseSubmissionIssue, resolveCollectionId } from './lib/submission.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const token = process.env.GH_TOKEN;
@@ -94,9 +94,9 @@ if (files.has('gameart.jpg')) {
 }
 if (errors.length > 0) await fail(errors);
 
-// Identity: stamped slug in the zip first, then the author's
-// existing listing with the same name, then a derived slug. The
-// creator never has to remember or type a slug.
+// Identity: stamped collectionId in the zip first, then the author's
+// existing listing with the same name, then a derived collectionId. The
+// creator never has to remember or type a collection ID.
 const existing = [];
 const collectionsDir = path.join(root, 'collections');
 if (fs.existsSync(collectionsDir)) {
@@ -109,21 +109,21 @@ if (fs.existsSync(collectionsDir)) {
       const man = JSON.parse(fs.readFileSync(path.join(
         collectionsDir, entry.name, 'collection.json'), 'utf8'));
       existing.push({
-        slug: entry.name, owner: sub.owner, name: man.info.name,
+        collectionId: entry.name, owner: sub.owner, name: man.info.name,
       });
     } catch { /* incomplete folder; checker reports it elsewhere */ }
   }
 }
-const resolved = resolveSlug({
-  stampedSlug: manifest.fallout34?.registry?.slug,
+const resolved = resolveCollectionId({
+  stampedCollectionId: manifest.fallout34?.registry?.collectionId,
   existing,
 });
 if (resolved.errors.length > 0) await fail(resolved.errors);
-parsed.slug = resolved.slug;
+parsed.collectionId = resolved.collectionId;
 
 // Existing listing? Ownership and version rules apply exactly as in
 // the publish bot. The owner is the issue author, never a typed name.
-const dir = path.join(root, 'collections', parsed.slug);
+const dir = path.join(root, 'collections', parsed.collectionId);
 const today = new Date().toISOString().slice(0, 10);
 let baseSubmission = null;
 const basePath = path.join(dir, 'submission.json');
@@ -131,7 +131,7 @@ if (fs.existsSync(basePath)) {
   baseSubmission = JSON.parse(fs.readFileSync(basePath, 'utf8'));
 }
 const submission = {
-  slug: parsed.slug,
+  collectionId: parsed.collectionId,
   owner: author,
   version: parsed.version,
   summary: parsed.summary,
@@ -163,7 +163,7 @@ if (baseSubmission) {
 }
 const guardrailErrors = [
   ...nameErrors,
-  ...validateSubmission(parsed.slug, submission),
+  ...validateSubmission(parsed.collectionId, submission),
   ...ownershipErrors({
     author,
     baseOwner: baseSubmission?.owner ?? null,
@@ -186,8 +186,8 @@ if (generated.errors.length > 0) await fail(generated.errors);
 const registry = loadRegistry(root);
 if (registry.errors.length > 0) await fail(registry.errors);
 const entry = registry.index.collections.find(
-  (collection) => collection.slug === parsed.slug);
-const zip = registry.zips.get(parsed.slug);
+  (collection) => collection.collectionId === parsed.collectionId);
+const zip = registry.zips.get(parsed.collectionId);
 if (!entry || !zip || sha256(zip) !== entry.download.sha256) {
   await fail(['generated zip does not match the index hash']);
 }
@@ -195,8 +195,8 @@ if (!entry || !zip || sha256(zip) !== entry.download.sha256) {
 // Release before the workflow commits the listing, so the index never
 // points at a missing download. Reuse an identical earlier release.
 if (token && repo && !process.env.SUBMIT_ZIP_PATH) {
-  const tag = releaseTag(parsed.slug, entry.version);
-  const assetName = releaseAssetName(parsed.slug, entry.version);
+  const tag = releaseTag(parsed.collectionId, entry.version);
+  const assetName = releaseAssetName(parsed.collectionId, entry.version);
   const headers = {
     accept: 'application/vnd.github+json',
     authorization: `Bearer ${token}`,
@@ -243,9 +243,9 @@ if (token && repo && !process.env.SUBMIT_ZIP_PATH) {
 
 if (process.env.GITHUB_OUTPUT) {
   fs.appendFileSync(process.env.GITHUB_OUTPUT,
-    `slug=${parsed.slug}\nversion=${entry.version}\n`
+    `collectionId=${parsed.collectionId}\nversion=${entry.version}\n`
     + `name=${entry.name}\n`);
 }
-console.log(`Prepared ${parsed.slug} ${entry.version} by @${author}: `
+console.log(`Prepared ${parsed.collectionId} ${entry.version} by @${author}: `
   + 'listing files and index generated, registry validates, '
   + 'release ready. The workflow commits and closes the issue.');

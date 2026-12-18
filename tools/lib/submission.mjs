@@ -3,7 +3,7 @@
 // files, generated index, validation, release, merge — happens here.
 
 const FIELD_HEADINGS = {
-  'Suggested slug': 'slug',
+  'Suggested collectionId': 'collectionId',
   'Collection version': 'version',
   'Card summary': 'summary',
   'Content notes (optional)': 'contentNotes',
@@ -42,7 +42,7 @@ export function parseSubmissionIssue(body) {
     : [];
   return {
     errors,
-    slug: fields.slug?.trim(),
+    collectionId: fields.collectionId?.trim(),
     version: fields.version?.trim(),
     summary: fields.summary?.trim(),
     contentNotes,
@@ -62,7 +62,7 @@ export function slugify(name) {
 }
 
 // Identity: a random ID generated for the collection and stamped
-// into the exported zip by the extension (fallout34.registry.slug).
+// into the exported zip by the extension (fallout34.registry.collectionId).
 // It is specific to the collection, survives renames, and creators
 // never see or track it. The only unstamped exports are ones made
 // before stamping shipped; those get a random ID assigned here on
@@ -78,10 +78,10 @@ export function generateCollectionId() {
   return `f34-${id}`;
 }
 
-export function resolveSlug({ stampedSlug, existing }) {
-  if (stampedSlug) return { slug: stampedSlug, errors: [] };
-  const taken = new Set(existing.map((listing) => listing.slug));
-  let slug = generateCollectionId();
-  while (taken.has(slug)) slug = generateCollectionId();
-  return { slug, errors: [] };
+export function resolveCollectionId({ stampedCollectionId, existing }) {
+  if (stampedCollectionId) return { collectionId: stampedCollectionId, errors: [] };
+  const taken = new Set(existing.map((listing) => listing.collectionId));
+  let collectionId = generateCollectionId();
+  while (taken.has(collectionId)) collectionId = generateCollectionId();
+  return { collectionId, errors: [] };
 }

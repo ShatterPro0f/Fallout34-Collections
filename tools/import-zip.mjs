@@ -2,7 +2,7 @@
 // Turns an exported collection zip into a listing folder, the way a
 // maintainer handles a submission that arrived through the issue form.
 //
-//   node tools/import-zip.mjs <collection.zip> --slug <slug> \
+//   node tools/import-zip.mjs <collection.zip> --collectionId <collection-id> \
 //     --owner <github-username> --version <x.y.z> \
 //     --summary "<one or two sentences>" \
 //     [--date YYYY-MM-DD] [--content-note "<note>"]...
@@ -34,7 +34,7 @@ for (let i = 1; i < args.length; i += 1) {
     console.error(`Missing value for ${flag}`);
     process.exit(2);
   }
-  if (flag === '--slug') options.slug = value;
+  if (flag === '--collectionId') options.collectionId = value;
   else if (flag === '--owner') options.owner = value;
   else if (flag === '--version') options.version = value;
   else if (flag === '--summary') options.summary = value;
@@ -47,9 +47,9 @@ for (let i = 1; i < args.length; i += 1) {
   i += 1;
 }
 
-if (!zipPath || !options.slug || !options.owner || !options.version || !options.summary) {
+if (!zipPath || !options.collectionId || !options.owner || !options.version || !options.summary) {
   console.error(
-    'Usage: node tools/import-zip.mjs <collection.zip> --slug <slug> '
+    'Usage: node tools/import-zip.mjs <collection.zip> --collectionId <collection-id> '
     + '--owner <github-username> --version <x.y.z> '
     + '--summary "<summary>" [--date YYYY-MM-DD] '
     + '[--content-note "<note>"]...',
@@ -59,7 +59,7 @@ if (!zipPath || !options.slug || !options.owner || !options.version || !options.
 
 const date = options.date || new Date().toISOString().slice(0, 10);
 const submission = {
-  slug: options.slug,
+  collectionId: options.collectionId,
   owner: options.owner,
   version: options.version,
   summary: options.summary,
@@ -70,7 +70,7 @@ if (options.contentNotes.length > 0) {
   submission.contentNotes = options.contentNotes;
 }
 
-const errors = [...validateSubmission(options.slug, submission)];
+const errors = [...validateSubmission(options.collectionId, submission)];
 
 let zipBuffer;
 try {
@@ -95,10 +95,10 @@ if (files.has('gameart.jpg')) {
   errors.push(...validateTile(files.get('gameart.jpg')));
 }
 
-const dir = path.join(root, 'collections', options.slug);
+const dir = path.join(root, 'collections', options.collectionId);
 if (fs.existsSync(dir)) {
   errors.push(
-    `collections/${options.slug} already exists; update it in place `
+    `collections/${options.collectionId} already exists; update it in place `
     + 'instead of importing over it',
   );
 }
@@ -126,7 +126,7 @@ if (generated.errors.length > 0) {
 
 console.log(
   `Imported "${manifest.info.name}" by ${manifest.info.author} as `
-  + `collections/${options.slug} (${manifest.mods.length} mods).`,
+  + `collections/${options.collectionId} (${manifest.mods.length} mods).`,
 );
 console.log('Next: review the folder, run node tools/validate.mjs, '
   + 'and open a pull request.');
