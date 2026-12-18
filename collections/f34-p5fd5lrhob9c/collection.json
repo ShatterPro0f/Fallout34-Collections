@@ -1,0 +1,189 @@
+{
+  "info": {
+    "author": "ShatterPro0f",
+    "authorUrl": "",
+    "name": "F34 Test Collection 2",
+    "description": "Test collection for testing",
+    "installInstructions": "Install Fallout 34 and the Fallout 34 Prerequisites collection first, and finish the base conversion. This collection assumes both are already in place and does not carry them. Optional-component prerequisites are also left out; nothing is forced onto this collection.\n\nThen install this collection from the Collections tab and let every download finish. Fallout 3 / New Vegas mods download as their original files; Vortex converts them locally on Deploy / Play / Convert now, exactly like mods you downloaded yourself. Fallout 4 mods install as usual.\n\nRequired mods install first. When they are done, Vortex shows its collection-complete popup and asks about the recommended mods: choose Install optional mods to get them, or No Thanks to skip them.\n\nDeploy, run Check setup on the Fallout 34 tab, fix anything it lists, then Play from Vortex.",
+    "domainName": "fallout4",
+    "gameVersions": [
+      "1.11.240"
+    ]
+  },
+  "mods": [
+    {
+      "name": "ChristmasInTheWasteland EN",
+      "logicalFileName": "ChristmasInTheWasteland_EN_v1.0.1",
+      "version": "1.0.1",
+      "author": "jesusconde",
+      "fileSize": 45359132,
+      "optional": false,
+      "domainName": "fallout4",
+      "phase": 0,
+      "source": {
+        "type": "nexus",
+        "url": "https://www.nexusmods.com/fallout4/mods/112591?tab=files&file_id=426158",
+        "modId": 112591,
+        "fileId": 426158,
+        "updatePolicy": "exact"
+      }
+    },
+    {
+      "name": "Cinnamon Sweetrolls",
+      "logicalFileName": "Cinnamon Sweetrolls (ESL-BA2) 111780 1.1 2026-12-02T16-20Z Gpr9A6b5C",
+      "version": "1.1",
+      "author": "JustWanya",
+      "fileSize": 5218168,
+      "optional": true,
+      "domainName": "fallout4",
+      "phase": 0,
+      "source": {
+        "type": "nexus",
+        "url": "https://www.nexusmods.com/fallout4/mods/111780?tab=files&file_id=423709",
+        "modId": 111780,
+        "fileId": 423709,
+        "updatePolicy": "exact"
+      }
+    },
+    {
+      "name": "Classic NV Skill System",
+      "logicalFileName": "Classic NV Skill System 89337 2.25 2026-11-06T03-49Z LKSG8Hb9U",
+      "version": "2.25",
+      "author": "alegendv1 and SilentlyGayming",
+      "fileSize": 2816170,
+      "optional": true,
+      "domainName": "fallout4",
+      "phase": 0,
+      "source": {
+        "type": "nexus",
+        "url": "https://www.nexusmods.com/fallout4/mods/89337?tab=files&file_id=419463",
+        "modId": 89337,
+        "fileId": 419463,
+        "updatePolicy": "exact"
+      }
+    },
+    {
+      "name": "Service Carbine",
+      "logicalFileName": "Service Carbine-80982-1-1682975285",
+      "version": "1",
+      "author": "Squid762",
+      "fileSize": 67835,
+      "optional": true,
+      "domainName": "newvegas",
+      "phase": 0,
+      "source": {
+        "type": "nexus",
+        "url": "https://www.nexusmods.com/newvegas/mods/80982?tab=files&file_id=1000108590",
+        "modId": 80982,
+        "fileId": 1000108590,
+        "updatePolicy": "exact"
+      }
+    },
+    {
+      "name": "Sewer Lid Remade - 1K",
+      "logicalFileName": "Sewer Lid Remade - 1K 101017 1.00 2026-12-12T03-00Z YpisGs3G",
+      "version": "1.00",
+      "author": "Spifferino",
+      "fileSize": 1600812,
+      "optional": true,
+      "domainName": "newvegas",
+      "phase": 0,
+      "source": {
+        "type": "nexus",
+        "url": "https://www.nexusmods.com/newvegas/mods/101017?tab=files&file_id=1000186478",
+        "modId": 101017,
+        "fileId": 1000186478,
+        "updatePolicy": "exact"
+      }
+    },
+    {
+      "name": "T51b DX",
+      "logicalFileName": "T51b DX-5912",
+      "version": "",
+      "author": "weijiesen",
+      "fileSize": 8047525,
+      "optional": true,
+      "domainName": "fallout3",
+      "phase": 0,
+      "source": {
+        "type": "nexus",
+        "url": "https://www.nexusmods.com/fallout3/mods/5912?tab=files&file_id=48256",
+        "modId": 5912,
+        "fileId": 48256,
+        "updatePolicy": "exact"
+      }
+    },
+    {
+      "name": "Wasteland Novice Armor",
+      "logicalFileName": "Wasteland Novice Armor-18763-v1",
+      "version": "v1",
+      "author": "Ghouls0Rules",
+      "fileSize": 1117502,
+      "optional": true,
+      "domainName": "fallout3",
+      "phase": 0,
+      "source": {
+        "type": "nexus",
+        "url": "https://www.nexusmods.com/fallout3/mods/18763?tab=files&file_id=1000000617",
+        "modId": 18763,
+        "fileId": 1000000617,
+        "updatePolicy": "exact"
+      }
+    }
+  ],
+  "modRules": [],
+  "plugins": [],
+  "pluginRules": {
+    "plugins": [],
+    "groups": []
+  },
+  "collectionConfig": {
+    "recommendNewProfile": true,
+    "referenceTagScheme": "v1"
+  },
+  "fallout34": {
+    "version": 1,
+    "runtimeKey": "ae",
+    "registry": {
+      "collectionId": "f34-p5fd5lrhob9c"
+    },
+    "summary": "this here be a testing collection dedicated to testing collections for one purpose and one purpose alone which is testing collections.",
+    "plugins": [
+      {
+        "name": "WANYA_Sweetroll.esl",
+        "enabled": true
+      },
+      {
+        "name": "Wasteland Novice Armor_F34.esp",
+        "enabled": true
+      },
+      {
+        "name": "ServiceCarbine_FNV34.esp",
+        "enabled": true
+      },
+      {
+        "name": "Classic Skill System.esp",
+        "enabled": true
+      },
+      {
+        "name": "NavidadEnElYermo.esp",
+        "enabled": true
+      }
+    ],
+    "wizard": {
+      "excludeBaseAndPrerequisites": true,
+      "excludeOptionalPrerequisites": false,
+      "excludeDisabled": true,
+      "excludeOtherCollections": true,
+      "includeFallout3": true,
+      "includeNewVegas": true,
+      "includeFallout4": true,
+      "recommendedDefault": true,
+      "exactVersionsOnly": true,
+      "carryLoadOrder": true,
+      "carryModRules": true,
+      "instructionsTemplate": "assumed-prerequisites",
+      "art": "custom"
+    }
+  }
+}
