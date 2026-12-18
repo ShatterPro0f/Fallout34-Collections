@@ -45,7 +45,7 @@ jobs:
         id: pr
         env:
           GH_TOKEN: ${{ github.token }}
-          SLUG: ${{ steps.submit.outputs.slug }}
+          COLLECTION_ID: ${{ steps.submit.outputs.collectionId }}
           VERSION: ${{ steps.submit.outputs.version }}
           NAME: ${{ steps.submit.outputs.name }}
           AUTHOR: ${{ github.event.issue.user.login }}
@@ -53,9 +53,9 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          BRANCH="submission/$SLUG-$ISSUE"
+          BRANCH="submission/$COLLECTION_ID-$ISSUE"
           git checkout -b "$BRANCH"
-          git add index.json "collections/$SLUG"
+          git add index.json "collections/$COLLECTION_ID"
           git commit -m "List $NAME $VERSION (@$AUTHOR)"
           git push origin "$BRANCH"
           PR_URL=$(gh pr create --base main --head "$BRANCH" \
