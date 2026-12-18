@@ -16,6 +16,7 @@ import {
   validateRegistry,
   writeGenerated,
 } from './lib/registry.mjs';
+import { classifyChangedFiles, ownershipErrors } from './lib/publish.mjs';
 
 // A minimal JPEG header carrying a 464x580 start-of-frame segment; the
 // checker reads dimensions from the header, so this is enough for tests.
@@ -104,6 +105,7 @@ function makeRegistry(mutate) {
   const manifest = sampleManifest();
   const submission = {
     slug: 'sample-collection',
+    owner: 'SampleOwner',
     version: '1.0.0',
     summary: 'A sample collection for checker tests.',
     listedAt: '2026-12-18',
@@ -228,4 +230,52 @@ test('plain http and shortener links are refused', () => {
   manifest.mods[2].source.url = 'http://bit.ly/example';
   const errors = validateManifest(manifest);
   assert.ok(errors.some((error) => error.includes('https')));
+});
+
+
+test('publish guardrails accept one listing plus index', () => {
+  const files = [
+    { filename: 'index.json', status: 'modified' },
+    { filename: 'collections/sample/submission.json', status: 'added' },
+    { filename: 'collections/sample/collection.json', status: 'added' },
+    { filename: 'collections/sample/tile.jpg', status: 'added' },
+    { filename: 'collections/sample/detail.json', status: 'added' },
+  ];
+  const result = classifyChangedFiles(files);
+  assert.deepEqual(result.errors, []);
+  assert.equal(result.slug, 'sample');
+});
+
+test('publish guardrails refuse trust files, deletions, two listings', () => {
+  const trust = classifyChangedFiles([
+    { filename: 'index.json', status: 'modified' },
+    { filename: 'tools/publish.mjs', status: 'modified' },
+  ]);
+  assert.ok(trust.errors.some((e) => e.includes('outside a listing')));
+  const deletion = classifyChangedFiles([
+    { filename: 'index.json', status: 'modified' },
+    { filename: 'collections/sample/tile.jpg', status: 'removed' },
+  ]);
+  assert.ok(deletion.errors.some((e) => e.includes('deleting')));
+  const two = classifyChangedFiles([
+    { filename: 'index.json', status: 'modified' },
+    { filename: 'collections/one/submission.json', status: 'added' },
+    { filename: 'collections/two/submission.json', status: 'added' },
+  ]);
+  assert.ok(two.errors.some((e) => e.includes('exactly one')));
+});
+
+test('ownership guardrails block hijack and transfer', () => {
+  assert.deepEqual(ownershipErrors({
+    author: 'Maya', baseOwner: null, submissionOwner: 'maya',
+  }), []);
+  assert.ok(ownershipErrors({
+    author: 'Mallory', baseOwner: 'Maya', submissionOwner: 'Mallory',
+  }).length > 0);
+  assert.ok(ownershipErrors({
+    author: 'Maya', baseOwner: 'Maya', submissionOwner: 'SomeoneElse',
+  }).length > 0);
+  assert.ok(ownershipErrors({
+    author: 'Mallory', baseOwner: null, submissionOwner: 'Maya',
+  }).length > 0);
 });

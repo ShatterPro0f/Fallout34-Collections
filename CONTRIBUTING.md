@@ -45,6 +45,7 @@ spam-control layer for the shelf.
      ```json
      {
        "slug": "capital-wasteland-overhaul",
+       "owner": "your-github-username",
        "version": "1.0.0",
        "summary": "One or two plain sentences for the browse card.",
        "listedAt": "2026-12-18",

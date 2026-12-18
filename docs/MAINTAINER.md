@@ -43,10 +43,11 @@ Add a ruleset (or classic branch protection) for `main`:
   including the owner — this prevents accidents as much as attacks.
   (The very first starter commit is the one exception, made before the
   ruleset exists.)
-- Require at least one approving review, and require review from a
-  code owner for `index.json`, `schema/`, `tools/`, and `.github/` —
-  the files that decide what the extension trusts. `.github/CODEOWNERS`
-  already names them.
+- Require at least one approving review, dismiss stale approvals when
+  new commits are pushed, and require review from a code owner.
+  `.github/CODEOWNERS` names only the trust files (`schema/`, `tools/`,
+  `.github/`, `docs/`), so collection submissions are approved by the
+  publish bot while trust changes still wait for the maintainer.
 - Require the **Validate registry** check to pass before merging.
 - Block force pushes and branch deletion. History cannot be rewritten
   or erased, so anything ever published stays auditable.
@@ -63,9 +64,11 @@ Security, so problems arrive privately instead of as public issues.
 
 ### Actions
 
-- Workflow permissions: **Read repository contents**. The checker only
-  reads; it cannot change the repository, comment as a maintainer, or
-  publish anything. Its only power is to say pass or fail.
+- Workflow permissions: **Read repository contents** as the default,
+  and tick **Allow GitHub Actions to create and approve pull
+  requests**. The Validate workflow stays read-only; only the Publish
+  workflow requests write permissions, in its own file, and it runs
+  trusted base-branch code after validation succeeds.
 - Fork pull request workflows: require approval for **all** outside
   collaborators. This does not block collection submissions: the
   Validate workflow triggers on `pull_request_target`, which runs the
@@ -83,48 +86,43 @@ Know where **Moderation → Interaction limits** is. If spam arrives,
 one click limits interactions to existing users for a day, a week, or
 a month.
 
-## Reviewing a submission
+## How publishing works
 
-1. Confirm the **Validate registry** check passed. If it failed, the
-   output says exactly why; the creator fixes and pushes again.
-2. Read the description and summary. Does the collection do what it
-   claims? Is the summary honest card text?
-3. Glance at the mod list: rights (pointers, not redistribution),
-   obvious breakage, duplicates of an existing listing, prerequisite
-   leakage the checker cannot see (an external copy under a new name).
-4. For an issue-form submission, create the listing locally:
+Collection submissions publish automatically. The Validate workflow
+checks the submission as data; when it passes, the Publish workflow
+re-checks the exact validated commit, that only one listing folder
+plus the generated index changed, that the pull request author owns
+the listing, and that the generated zip matches the index hash. Then
+it creates the release, approves, and squash-merges.
 
-   ```
-   node tools/import-zip.mjs <submitted.zip> --slug <slug> \
-     --version <x.y.z> --summary "<summary>"
-   node tools/validate.mjs
-   ```
+A maintainer is needed only when the bot refuses — it comments on the
+pull request saying why — or for takedowns, ownership transfers, and
+trust-file changes. Listing does not verify that a collection works
+or that its description is accurate; contents are the creator's
+responsibility.
 
-   then open the pull request yourself.
-5. Before merging, publish the release zip (next section), then merge.
-   Merging is publishing.
+Issue-form submissions still need a maintainer to turn the zip into a
+listing pull request:
 
-## Publishing a release zip
+```text
+node tools/import-zip.mjs <submitted.zip> --slug <slug> \
+  --owner <creator-github-username> --version <x.y.z> \
+  --summary "<summary>"
+node tools/validate.mjs
+```
+
+The owner must be the creator's GitHub account, not the maintainer's,
+or the bot will refuse the maintainer's own pull request. For a
+maintainer-submitted listing, merge it manually after the check
+passes.
+
+## Release zips
 
 One release per collection version, tagged `<slug>-v<version>`, with
-one asset named `<slug>-<version>.zip`. The zip is generated
-deterministically, so the hash recorded in `index.json` already
-matches it:
-
-```
-node tools/generate.mjs --release-dir dist
-```
-
-That writes every listing's zip into `dist/` and prints each hash.
-Create the release for the new or updated collection, attach its zip,
-and confirm the asset name and hash match the index entry. If a pull
-request is rejected after its release was created, delete the release
-and its tag.
-
-Order matters: release first, merge second. A merged index entry
-pointing at a release that does not exist yet is a broken Add button;
-a release whose listing never merges is just an orphan file nobody is
-pointed at.
+one asset named `<slug>-<version>.zip`. The publish bot creates it
+before merging, generated deterministically so its hash matches the
+index. If a pull request is rejected after its release was created,
+delete the release and its tag.
 
 ## Removing a listing
 

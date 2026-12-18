@@ -3,7 +3,8 @@
 // maintainer handles a submission that arrived through the issue form.
 //
 //   node tools/import-zip.mjs <collection.zip> --slug <slug> \
-//     --version <x.y.z> --summary "<one or two sentences>" \
+//     --owner <github-username> --version <x.y.z> \
+//     --summary "<one or two sentences>" \
 //     [--date YYYY-MM-DD] [--content-note "<note>"]...
 //
 // The zip is inspected, never trusted: it must contain exactly
@@ -34,6 +35,7 @@ for (let i = 1; i < args.length; i += 1) {
     process.exit(2);
   }
   if (flag === '--slug') options.slug = value;
+  else if (flag === '--owner') options.owner = value;
   else if (flag === '--version') options.version = value;
   else if (flag === '--summary') options.summary = value;
   else if (flag === '--date') options.date = value;
@@ -45,10 +47,11 @@ for (let i = 1; i < args.length; i += 1) {
   i += 1;
 }
 
-if (!zipPath || !options.slug || !options.version || !options.summary) {
+if (!zipPath || !options.slug || !options.owner || !options.version || !options.summary) {
   console.error(
     'Usage: node tools/import-zip.mjs <collection.zip> --slug <slug> '
-    + '--version <x.y.z> --summary "<summary>" [--date YYYY-MM-DD] '
+    + '--owner <github-username> --version <x.y.z> '
+    + '--summary "<summary>" [--date YYYY-MM-DD] '
     + '[--content-note "<note>"]...',
   );
   process.exit(2);
@@ -57,6 +60,7 @@ if (!zipPath || !options.slug || !options.version || !options.summary) {
 const date = options.date || new Date().toISOString().slice(0, 10);
 const submission = {
   slug: options.slug,
+  owner: options.owner,
   version: options.version,
   summary: options.summary,
   listedAt: date,

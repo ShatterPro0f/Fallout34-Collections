@@ -18,6 +18,12 @@
       "format": "date",
       "type": "string"
     },
+    "owner": {
+      "description": "GitHub username of the listing owner. Only this account can publish updates to the slug.",
+      "maxLength": 39,
+      "pattern": "^[A-Za-z0-9](?:[A-Za-z0-9-]{0,37}[A-Za-z0-9])?$",
+      "type": "string"
+    },
     "slug": {
       "description": "Permanent identity of the collection; must match the folder name and never changes across versions.",
       "maxLength": 80,
@@ -42,6 +48,7 @@
   },
   "required": [
     "slug",
+    "owner",
     "version",
     "summary",
     "listedAt",

@@ -154,7 +154,8 @@ export function validateSubmission(slug, submission) {
     return [`collections/${slug}/submission.json must contain a JSON object`];
   }
   const allowed = new Set([
-    'slug', 'version', 'summary', 'listedAt', 'updatedAt', 'contentNotes',
+    'slug', 'owner', 'version', 'summary', 'listedAt', 'updatedAt',
+    'contentNotes',
   ]);
   for (const key of Object.keys(submission)) {
     if (!allowed.has(key)) {
@@ -163,6 +164,11 @@ export function validateSubmission(slug, submission) {
   }
   if (submission.slug !== slug) {
     fail(errors, `submission.json slug must match its folder name "${slug}"`);
+  }
+  if (typeof submission.owner !== 'string'
+      || !/^[A-Za-z0-9](?:[A-Za-z0-9-]{0,37}[A-Za-z0-9])?$/.test(submission.owner)
+      || submission.owner.includes('--')) {
+    fail(errors, 'submission.json owner must be a GitHub username');
   }
   if (typeof submission.version !== 'string'
       || !VERSION_RE.test(submission.version)) {
@@ -626,6 +632,7 @@ function buildDetail(slug, submission, manifest, download) {
     slug,
     name: manifest.info.name,
     author: manifest.info.author,
+    owner: submission.owner,
     summary: submission.summary,
     description: manifest.info.description,
     version: submission.version,
@@ -658,6 +665,7 @@ function buildIndexEntry(slug, submission, manifest, download) {
     slug,
     name: manifest.info.name,
     author: manifest.info.author,
+    owner: submission.owner,
     summary: submission.summary,
     version: submission.version,
     listedAt: submission.listedAt,

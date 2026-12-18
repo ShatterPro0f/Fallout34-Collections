@@ -1,8 +1,7 @@
 # The files that decide what the extension trusts need a code-owner
-# review before they change. Listing folders are reviewed by a
-# maintainer as part of the normal submission flow.
-* @ShatterPro0f
-/index.json @ShatterPro0f
+# review before they change. Listing folders and the generated index
+# deliberately have no owner: collection submissions publish through
+# the automated checker and publish bot, not maintainer review.
 /schema/ @ShatterPro0f
 /tools/ @ShatterPro0f
 /.github/ @ShatterPro0f

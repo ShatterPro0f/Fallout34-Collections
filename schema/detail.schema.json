@@ -172,6 +172,11 @@
       "minLength": 1,
       "type": "string"
     },
+    "owner": {
+      "description": "GitHub username of the listing owner.",
+      "maxLength": 39,
+      "type": "string"
+    },
     "plugins": {
       "type": "array"
     },
@@ -223,7 +228,8 @@
     "recommendedCount",
     "tile",
     "download",
-    "mods"
+    "mods",
+    "owner"
   ],
   "title": "Fallout 34 Collections registry detail file",
   "type": "object"

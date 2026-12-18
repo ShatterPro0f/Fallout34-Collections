@@ -61,6 +61,11 @@
           "minLength": 1,
           "type": "string"
         },
+        "owner": {
+          "description": "GitHub username of the listing owner.",
+          "maxLength": 39,
+          "type": "string"
+        },
         "recommendedCount": {
           "maximum": 1000,
           "minimum": 0,
@@ -112,7 +117,8 @@
         "sizeBytes",
         "tile",
         "detail",
-        "download"
+        "download",
+        "owner"
       ],
       "type": "object"
     }
