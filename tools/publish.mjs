@@ -303,6 +303,22 @@ if (merge.status !== 200) {
 
 // Belt and braces: close the submission issue explicitly, since a
 // custom squash commit message can swallow the closing keyword.
+// Remove outdated releases of this collection; only the latest
+// version stays downloadable.
+try {
+  const rels = await api('GET',
+    `/repos/${repo}/releases?per_page=100`);
+  if (Array.isArray(rels.data)) {
+    for (const rel of rels.data) {
+      if (rel.tag_name?.startsWith(`${collectionId}-v`)
+          && rel.tag_name !== tag) {
+        await api('DELETE', `/repos/${repo}/releases/${rel.id}`);
+        await api('DELETE',
+          `/repos/${repo}/git/refs/tags/${rel.tag_name}`);
+      }
+    }
+  }
+} catch { /* cleanup only; never block a publish */ }
 // Delete the submission branch; merged branches are spent.
 if (pr.head?.ref?.startsWith('submission/')) {
   await api('DELETE',
