@@ -286,10 +286,13 @@ if (botOpened) {
   }
 }
 
+const submissionIssue = /Closes #(\d+)/.exec(pr.body || '');
 const merge = await api('PUT', `/repos/${repo}/pulls/${pr.number}/merge`, {
   merge_method: 'squash',
   sha: headSha,
   commit_title: `List ${entry.name} ${entry.version} (@${entry.owner})`,
+  ...(submissionIssue
+    ? { commit_message: `Closes #${submissionIssue[1]}` } : {}),
 });
 if (merge.status !== 200) {
   await refuse(pr.number,
@@ -298,5 +301,12 @@ if (merge.status !== 200) {
     + 'regenerate, and push again']);
 }
 
+// Belt and braces: close the submission issue explicitly, since a
+// custom squash commit message can swallow the closing keyword.
+if (submissionIssue) {
+  await api('PATCH',
+    `/repos/${repo}/issues/${submissionIssue[1]}`,
+    { state: 'closed', state_reason: 'completed' });
+}
 console.log(`Published ${collectionId} ${entry.version}: release ${tag}, `
   + `pull request #${pr.number} merged.`);
