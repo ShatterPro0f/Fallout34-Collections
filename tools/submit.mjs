@@ -116,9 +116,6 @@ if (fs.existsSync(collectionsDir)) {
 }
 const resolved = resolveSlug({
   stampedSlug: manifest.fallout34?.registry?.slug,
-  formSlug: parsed.slug,
-  manifestName: manifest.info.name,
-  author,
   existing,
 });
 if (resolved.errors.length > 0) await fail(resolved.errors);

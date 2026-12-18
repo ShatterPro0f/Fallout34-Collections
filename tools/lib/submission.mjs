@@ -59,42 +59,27 @@ export function slugify(name) {
     .replace(/-+$/g, '');
 }
 
-// Identity resolution, so creators never track slugs. Priority:
-// 1. slug stamped into the exported zip by the extension
-//    (fallout34.registry.slug) — survives renames;
-// 2. an explicit form slug (maintainer/legacy path);
-// 3. the author's existing listing with the same collection name —
-//    an update;
-// 4. a slug derived from the name, disambiguated with the username
-//    when another creator already holds it — a new listing.
-export function resolveSlug({
-  stampedSlug, formSlug, manifestName, author, existing,
-}) {
+// Identity: a random ID generated for the collection and stamped
+// into the exported zip by the extension (fallout34.registry.slug).
+// It is specific to the collection, survives renames, and creators
+// never see or track it. The only unstamped exports are ones made
+// before stamping shipped; those get a random ID assigned here on
+// first submission, and every later export carries the stamp.
+import { randomBytes } from 'node:crypto';
+
+const ID_ALPHABET = 'abcdefghijklmnopqrstuvwxyz0123456789';
+
+export function generateCollectionId() {
+  const bytes = randomBytes(12);
+  let id = '';
+  for (const byte of bytes) id += ID_ALPHABET[byte % ID_ALPHABET.length];
+  return `f34-${id}`;
+}
+
+export function resolveSlug({ stampedSlug, existing }) {
   if (stampedSlug) return { slug: stampedSlug, errors: [] };
-  if (formSlug) return { slug: formSlug, errors: [] };
-  const mine = existing.filter(
-    (listing) => listing.owner.toLowerCase() === author.toLowerCase());
-  const sameName = mine.filter(
-    (listing) => slugify(listing.name) === slugify(manifestName));
-  if (sameName.length === 1) return { slug: sameName[0].slug, errors: [] };
-  if (sameName.length > 1) {
-    return {
-      slug: null,
-      errors: ['you have more than one listing with this name; '
-        + 'a maintainer needs to say which one this updates'],
-    };
-  }
-  let slug = slugify(manifestName);
-  if (!slug) {
-    return {
-      slug: null,
-      errors: ['could not derive an identity from the collection name'],
-    };
-  }
-  const collision = existing.find((listing) => listing.slug === slug);
-  if (collision
-      && collision.owner.toLowerCase() !== author.toLowerCase()) {
-    slug = `${slug}-${slugify(author)}`.slice(0, 80).replace(/-+$/, '');
-  }
+  const taken = new Set(existing.map((listing) => listing.slug));
+  let slug = generateCollectionId();
+  while (taken.has(slug)) slug = generateCollectionId();
   return { slug, errors: [] };
 }
