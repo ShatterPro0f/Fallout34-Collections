@@ -58,3 +58,43 @@ export function slugify(name) {
     .slice(0, 80)
     .replace(/-+$/g, '');
 }
+
+// Identity resolution, so creators never track slugs. Priority:
+// 1. slug stamped into the exported zip by the extension
+//    (fallout34.registry.slug) — survives renames;
+// 2. an explicit form slug (maintainer/legacy path);
+// 3. the author's existing listing with the same collection name —
+//    an update;
+// 4. a slug derived from the name, disambiguated with the username
+//    when another creator already holds it — a new listing.
+export function resolveSlug({
+  stampedSlug, formSlug, manifestName, author, existing,
+}) {
+  if (stampedSlug) return { slug: stampedSlug, errors: [] };
+  if (formSlug) return { slug: formSlug, errors: [] };
+  const mine = existing.filter(
+    (listing) => listing.owner.toLowerCase() === author.toLowerCase());
+  const sameName = mine.filter(
+    (listing) => slugify(listing.name) === slugify(manifestName));
+  if (sameName.length === 1) return { slug: sameName[0].slug, errors: [] };
+  if (sameName.length > 1) {
+    return {
+      slug: null,
+      errors: ['you have more than one listing with this name; '
+        + 'a maintainer needs to say which one this updates'],
+    };
+  }
+  let slug = slugify(manifestName);
+  if (!slug) {
+    return {
+      slug: null,
+      errors: ['could not derive an identity from the collection name'],
+    };
+  }
+  const collision = existing.find((listing) => listing.slug === slug);
+  if (collision
+      && collision.owner.toLowerCase() !== author.toLowerCase()) {
+    slug = `${slug}-${slugify(author)}`.slice(0, 80).replace(/-+$/, '');
+  }
+  return { slug, errors: [] };
+}

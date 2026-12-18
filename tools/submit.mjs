@@ -26,7 +26,7 @@ import {
   writeGenerated,
 } from './lib/registry.mjs';
 import { ownershipErrors, updateErrors } from './lib/publish.mjs';
-import { parseSubmissionIssue, slugify } from './lib/submission.mjs';
+import { parseSubmissionIssue, resolveSlug } from './lib/submission.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const token = process.env.GH_TOKEN;
@@ -94,27 +94,35 @@ if (files.has('gameart.jpg')) {
 }
 if (errors.length > 0) await fail(errors);
 
-// Slug: the form may suggest one; otherwise derive it from the
-// collection name on our side. A derived slug that collides with
-// another owner's listing gets the author's username appended, so
-// one creator can publish many collections and names can repeat
-// across creators. Updates keep the same slug even if the display
-// name changes.
-if (!parsed.slug) {
-  parsed.slug = slugify(manifest.info.name);
-  const collisionPath = path.join(
-    root, 'collections', parsed.slug, 'submission.json');
-  if (fs.existsSync(collisionPath)) {
-    const existing = JSON.parse(fs.readFileSync(collisionPath, 'utf8'));
-    if (existing.owner.toLowerCase() !== author.toLowerCase()) {
-      parsed.slug = `${parsed.slug}-${slugify(author)}`.slice(0, 80);
-    }
+// Identity: stamped slug in the zip first, then the author's
+// existing listing with the same name, then a derived slug. The
+// creator never has to remember or type a slug.
+const existing = [];
+const collectionsDir = path.join(root, 'collections');
+if (fs.existsSync(collectionsDir)) {
+  for (const entry of fs.readdirSync(collectionsDir,
+    { withFileTypes: true })) {
+    if (!entry.isDirectory()) continue;
+    try {
+      const sub = JSON.parse(fs.readFileSync(path.join(
+        collectionsDir, entry.name, 'submission.json'), 'utf8'));
+      const man = JSON.parse(fs.readFileSync(path.join(
+        collectionsDir, entry.name, 'collection.json'), 'utf8'));
+      existing.push({
+        slug: entry.name, owner: sub.owner, name: man.info.name,
+      });
+    } catch { /* incomplete folder; checker reports it elsewhere */ }
   }
 }
-if (!parsed.slug) {
-  await fail(['could not derive a slug from the collection name; '
-    + 'suggest one in the form']);
-}
+const resolved = resolveSlug({
+  stampedSlug: manifest.fallout34?.registry?.slug,
+  formSlug: parsed.slug,
+  manifestName: manifest.info.name,
+  author,
+  existing,
+});
+if (resolved.errors.length > 0) await fail(resolved.errors);
+parsed.slug = resolved.slug;
 
 // Existing listing? Ownership and version rules apply exactly as in
 // the publish bot. The owner is the issue author, never a typed name.

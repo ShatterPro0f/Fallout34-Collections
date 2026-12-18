@@ -344,6 +344,14 @@ export function validateManifest(manifest) {
     });
   }
 
+  const stamped = manifest.fallout34?.registry?.slug;
+  if (stamped !== undefined
+      && (typeof stamped !== 'string' || !SLUG_RE.test(stamped)
+        || stamped.length > 80)) {
+    fail(errors, 'fallout34.registry.slug must be lowercase words '
+      + 'joined by hyphens');
+  }
+
   for (const key of ['modRules', 'plugins']) {
     if (manifest[key] !== undefined && !Array.isArray(manifest[key])) {
       fail(errors, `collection.json ${key} must be a list`);
