@@ -325,3 +325,22 @@ test('zip-only issue form parses and rejects file-host links', () => {
       'https://example.com/x.zip'));
   assert.ok(bad.errors.some((e) => e.includes('attach')));
 });
+
+test('per-mod fileSize validates and totals reach index/detail', () => {
+  const root = makeRegistry(({ manifest }) => {
+    manifest.mods[0].fileSize = 104857600;
+    manifest.mods[1].fileSize = 5242880;
+  });
+  const { errors, index, details } = writeGenerated(root);
+  assert.deepEqual(errors, []);
+  const entry = index.collections[0];
+  assert.equal(entry.modsSizeBytes, 110100480);
+  assert.equal(entry.modsSizeKnownCount, 2);
+  const detail = [...details.values()][0];
+  assert.equal(detail.modsSizeBytes, 110100480);
+  assert.equal(detail.mods[0].fileSize, 104857600);
+  const bad = sampleManifest();
+  bad.mods[0].fileSize = -1;
+  assert.ok(validateManifest(bad)
+    .some((error) => error.includes('fileSize')));
+});

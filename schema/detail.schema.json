@@ -14,6 +14,10 @@
             "fallout4"
           ]
         },
+        "fileSize": {
+          "minimum": 1,
+          "type": "integer"
+        },
         "logicalFileName": {
           "maxLength": 300,
           "type": "string"
@@ -98,6 +102,11 @@
       "minLength": 1,
       "type": "string"
     },
+    "collectionId": {
+      "maxLength": 80,
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+      "type": "string"
+    },
     "contentNotes": {
       "items": {
         "maxLength": 120,
@@ -167,6 +176,14 @@
       "minItems": 1,
       "type": "array"
     },
+    "modsSizeBytes": {
+      "minimum": 0,
+      "type": "integer"
+    },
+    "modsSizeKnownCount": {
+      "minimum": 0,
+      "type": "integer"
+    },
     "name": {
       "maxLength": 120,
       "minLength": 1,
@@ -189,11 +206,6 @@
       "maximum": 1000,
       "minimum": 0,
       "type": "integer"
-    },
-    "collectionId": {
-      "maxLength": 80,
-      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
-      "type": "string"
     },
     "summary": {
       "maxLength": 280,

@@ -195,6 +195,11 @@ function validateMod(mod, index, errors) {
     { max: 300, required: false });
   checkText(errors, `${label}.author`, mod.author, { max: 120, required: false });
   checkText(errors, `${label}.version`, mod.version, { max: 60, required: false });
+  if (mod.fileSize !== undefined
+      && (!Number.isInteger(mod.fileSize) || mod.fileSize <= 0
+        || mod.fileSize > 1099511627776)) {
+    fail(errors, `${label}.fileSize must be a positive whole number of bytes`);
+  }
   if (typeof mod.optional !== 'boolean') {
     fail(errors, `${label}.optional must be true or false`);
   }
@@ -599,6 +604,18 @@ function readJsonFile(filePath, errors, label) {
   }
 }
 
+// Per-mod archive sizes stamped by the extension at export
+// (fileSize bytes). Totals are floors when some are unknown:
+// modsSizeKnownCount < modCount means display as "\u2265 total".
+function modsSize(manifest) {
+  let total = 0; let known = 0;
+  for (const mod of manifest.mods) {
+    if (Number.isInteger(mod.fileSize) && mod.fileSize > 0) {
+      total += mod.fileSize; known += 1;
+    }
+  }
+  return { modsSizeBytes: total, modsSizeKnownCount: known };
+}
 function buildDetail(collectionId, submission, manifest, download) {
   const mods = manifest.mods.map((mod) => {
     const entry = {
@@ -611,6 +628,7 @@ function buildDetail(collectionId, submission, manifest, download) {
     if (mod.author) entry.author = mod.author;
     if (mod.version) entry.version = mod.version;
     if (mod.logicalFileName) entry.logicalFileName = mod.logicalFileName;
+    if (mod.fileSize) entry.fileSize = mod.fileSize;
     // Keep a stable, readable key order in generated files.
     return {
       name: entry.name,
@@ -621,6 +639,7 @@ function buildDetail(collectionId, submission, manifest, download) {
       domainName: entry.domainName,
       ...(entry.logicalFileName
         ? { logicalFileName: entry.logicalFileName } : {}),
+      ...(entry.fileSize ? { fileSize: entry.fileSize } : {}),
       source: entry.source,
     };
   });
@@ -638,6 +657,7 @@ function buildDetail(collectionId, submission, manifest, download) {
     modCount: mods.length,
     requiredCount: mods.filter((mod) => !mod.optional).length,
     recommendedCount: mods.filter((mod) => mod.optional).length,
+    ...modsSize(manifest),
     tile: `collections/${collectionId}/tile.jpg`,
     download,
     mods,
@@ -671,6 +691,7 @@ function buildIndexEntry(collectionId, submission, manifest, download) {
     requiredCount: manifest.mods.filter((mod) => !mod.optional).length,
     recommendedCount: manifest.mods.filter((mod) => mod.optional).length,
     sizeBytes: download.sizeBytes,
+    ...modsSize(manifest),
     tile: `collections/${collectionId}/tile.jpg`,
     detail: `collections/${collectionId}/detail.json`,
     download,
