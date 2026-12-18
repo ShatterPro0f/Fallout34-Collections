@@ -1,0 +1,47 @@
+name: Publish collection
+
+# Runs after Validate registry succeeds on a submission pull request.
+# This workflow and tools/publish.mjs come from the trusted base
+# branch; the submission is checked out into pr-head/ as data and is
+# never executed. The bot re-checks the exact validated commit, the
+# changed paths, listing ownership, and the release hash before it
+# approves and merges. Anything else waits for a maintainer.
+
+on:
+  workflow_run:
+    workflows: [Validate registry]
+    types: [completed]
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: publish-${{ github.event.workflow_run.head_sha }}
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    name: Publish collection
+    if: >-
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.event == 'pull_request_target'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out the trusted base branch
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Check out the submission as data
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+          path: pr-head
+          persist-credentials: false
+
+      - name: Publish if every guardrail passes
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node tools/publish.mjs pr-head
