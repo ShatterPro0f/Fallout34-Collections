@@ -11,6 +11,8 @@ on:
   workflow_run:
     workflows: [Validate registry]
     types: [completed]
+  repository_dispatch:
+    types: [publish-submission]
 
 permissions:
   contents: write
@@ -24,8 +26,9 @@ jobs:
   publish:
     name: Publish collection
     if: >-
-      github.event.workflow_run.conclusion == 'success' &&
-      github.event.workflow_run.event == 'pull_request_target'
+      github.event_name == 'repository_dispatch' ||
+      (github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.event == 'pull_request_target')
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -34,10 +37,22 @@ jobs:
         with:
           persist-credentials: false
 
+      - name: Resolve the submission commit
+        id: head
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ "${{ github.event_name }}" = "repository_dispatch" ]; then
+            SHA=$(gh api "repos/${{ github.repository }}/pulls/${{ github.event.client_payload.pr_number }}" --jq .head.sha)
+          else
+            SHA="${{ github.event.workflow_run.head_sha }}"
+          fi
+          echo "sha=$SHA" >> "$GITHUB_OUTPUT"
+
       - name: Check out the submission as data
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ github.event.workflow_run.head_sha }}
+          ref: ${{ steps.head.outputs.sha }}
           path: pr-head
           persist-credentials: false
 
