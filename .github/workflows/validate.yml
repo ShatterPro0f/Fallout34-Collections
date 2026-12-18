@@ -1,0 +1,54 @@
+name: Validate registry
+
+# Runs the checker on every submission. Read-only by design: this
+# workflow can say pass or fail, and nothing else.
+#
+# pull_request_target is deliberate: the workflow file and checker come
+# from the trusted base branch, so first-time contributors' submissions
+# run without a maintainer approving the workflow run. The pull
+# request's files are checked out into pr-head/ as data to inspect and
+# are never executed — the only code that runs is the checker and its
+# tests from the base branch. Do not add steps that run anything from
+# pr-head/.
+
+on:
+  pull_request_target:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: validate-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    name: Validate registry
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out the trusted base branch
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Check out the submission as data
+        if: github.event_name == 'pull_request_target'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          path: pr-head
+          persist-credentials: false
+
+      - name: Run checker tests
+        run: node --test tools/test.mjs
+
+      - name: Validate the submission
+        if: github.event_name == 'pull_request_target'
+        run: node tools/validate.mjs pr-head
+
+      - name: Validate the registry
+        if: github.event_name == 'push'
+        run: node tools/validate.mjs
