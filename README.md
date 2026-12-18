@@ -1,5 +1,11 @@
 # Fallout 34 Collections
 
+<p align="center">
+  <a href="../../issues/new?template=submit-collection.yml">
+    <img src="assets/submit-button.svg" alt="Submit a collection — drop in your exported zip, we do the rest" width="480">
+  </a>
+</p>
+
 Community collections for **Fallout 34** (by Cobalt Mods), listed for the
 [Fallout 34 Support](https://github.com/ShatterPro0f/Fallout34-Vortex-Plugin)
 Vortex extension.
