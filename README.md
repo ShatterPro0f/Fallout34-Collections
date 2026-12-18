@@ -28,9 +28,13 @@ machine.
   from Nexus Mods or the source the creator chose, through Vortex's
   normal flow. No mod files, no converted output, and no executables are
   hosted here.
-- **A human is the gate.** Automated checks inspect every submission,
-  but a collection appears on the shelf only when a maintainer merges
-  it. Merging is publishing.
+- **Creators own their collections.** Listing is not endorsement or
+  verification. Whether a collection works and whether its description
+  is accurate are the creator's responsibility alone; collection
+  contents are outside this registry's purview. Automated checks gate
+  safety and format only — manifest and art, no bundled files, honest
+  links, no prerequisite leakage. Maintainers keep takedown power for
+  abuse, rights, or safety reports.
 
 ## How it works
 
@@ -56,8 +60,7 @@ Fallout 34 Wizard → Export). Then either:
 
 1. **Issue form (easiest):** open a
    [Submit a collection](../../issues/new?template=submit-collection.yml)
-   issue, fill in the details, and attach the exported zip. A maintainer
-   turns it into a listing.
+   issue, fill in the details, and attach the exported zip.
 2. **Pull request (direct):** add `collections/<slug>/` containing the
    exported `collection.json`, the art as `tile.jpg` (464×580 JPEG), and
    a `submission.json` (see

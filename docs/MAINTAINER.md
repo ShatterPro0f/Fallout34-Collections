@@ -67,9 +67,12 @@ Security, so problems arrive privately instead of as public issues.
   reads; it cannot change the repository, comment as a maintainer, or
   publish anything. Its only power is to say pass or fail.
 - Fork pull request workflows: require approval for **all** outside
-  collaborators, so a stranger's pull request cannot run automation
-  until a maintainer says so. The checker treats submitted files as
-  data to inspect, never as code to run.
+  collaborators. This does not block collection submissions: the
+  Validate workflow triggers on `pull_request_target`, which runs the
+  trusted base branch's workflow and checker regardless of approval
+  settings, with the submission checked out as data only and never
+  executed. The approval setting still stops a stranger's modified
+  workflow files from running.
 - Third-party action steps are pinned to an exact commit SHA in the
   workflow file, so a compromised upstream cannot silently change what
   runs. Dependabot watches for updates to the pin.

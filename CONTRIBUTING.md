@@ -20,10 +20,11 @@ is no hidden second step.
 ## Door 1: the issue form
 
 Open a [Submit a collection](../../issues/new?template=submit-collection.yml)
-issue, fill in every field, and attach the exported zip. A maintainer
-inspects it, creates the listing, and opens the pull request. This is
-the easiest door and needs no tooling on your side beyond a GitHub
-account for the issue itself.
+issue, fill in every field, and attach the exported zip. This is the
+easiest door and needs no tooling on your side beyond a GitHub account
+for the issue itself. Your collection's contents are your
+responsibility: listing does not verify that it works or that its
+description is accurate.
 
 Browsing and installing collections never need a GitHub account. The
 account is only for submitting, because it is the identity and
@@ -64,9 +65,9 @@ spam-control layer for the shelf.
    The generator writes `index.json` and your `detail.json`. Never
    hand-edit those two; CI regenerates them and fails the pull request
    if they differ.
-5. Open the pull request. The checker runs automatically. A maintainer
-   reads the description and mod list, and merging publishes the
-   collection.
+5. Open the pull request. The checker runs automatically, including
+   for first-time contributors. It gates safety and format only;
+   whether the collection works is your responsibility.
 
 Maintainers: the release zip is generated deterministically from the
 listing, so its hash is already recorded in the index before the

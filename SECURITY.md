@@ -23,10 +23,11 @@ covers, for example:
 
 ## What we promise
 
-- Every submission is checked automatically and reviewed by a human
-  before it is listed. The checker treats submitted files as data to
-  inspect, never as code to run, and CI runs with read-only
-  permissions.
+- Every submission is checked automatically before it is listed. The
+  checker treats submitted files as data to inspect, never as code to
+  run, and the checking workflow runs with read-only permissions.
+  Listing does not verify that a collection works or that its
+  description is accurate; that is the creator's responsibility.
 - A bad listing is removed by merging a removal change; the next
   catalogue refresh drops the card. Collections already installed on a
   user's machine are never reached into or altered.

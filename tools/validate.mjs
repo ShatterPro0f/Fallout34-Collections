@@ -7,7 +7,12 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { validateRegistry } from './lib/registry.mjs';
 
-const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+// Optional argument: registry root to validate. CI passes the pull
+// request checkout here while running this script from the trusted base
+// branch, so submitted code is never executed.
+const root = process.argv[2]
+  ? path.resolve(process.argv[2])
+  : path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const { errors, index } = validateRegistry(root);
 
 if (errors.length > 0) {
