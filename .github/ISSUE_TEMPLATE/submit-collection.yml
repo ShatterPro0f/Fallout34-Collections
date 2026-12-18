@@ -6,26 +6,13 @@ body:
   - type: markdown
     attributes:
       value: |
-        The issue title above can be left exactly as it is — changing
-        it breaks nothing, and the real collection name is read from
-        your zip.
+        The issue title above can be left exactly as it is — changing it breaks nothing, and the real collection name is read from your zip.
 
-        Build and export your collection in Vortex first (Collections
-        Workshop → Fallout 34 Wizard → Export), then attach the
-        exported zip below and submit. That is the whole process:
-        file creation, checking, validation, and publishing all
-        happen automatically on our side. Nothing runs on your
-        machine beyond the export you already made.
+        Build and export your collection in Vortex first (Collections Workshop → Fallout 34 Wizard → Export), then attach the exported zip below and submit. That is the whole process: file creation, checking, validation, and publishing all happen automatically on our side. Nothing runs on your machine beyond the export you already made.
 
-        Browsing and installing collections never need a GitHub
-        account. Submitting does, because the account is the identity
-        and spam-control layer for the shelf.
+        Browsing and installing collections never need a GitHub account. Submitting does, because the account is the identity and spam-control layer for the shelf.
 
-        Your collection must not carry the Fallout 34 base mod, the
-        Prerequisites collection, or any prerequisite mod — leave the
-        wizard's exclusions on. The zip must contain only
-        `collection.json` and `gameart.jpg`: no mod files, no
-        converted output, no executables.
+        Your collection must not carry the Fallout 34 base mod or the **required** mods from the Prerequisites collection — those are pinned to exact versions, and a second copy would confuse the system. Recommended and optional prerequisite mods are fine to include. Leave the wizard's exclusions on. The zip must contain only `collection.json` and `gameart.jpg`: no mod files, no converted output, no executables.
   - type: input
     id: version
     attributes:
