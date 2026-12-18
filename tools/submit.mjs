@@ -51,11 +51,28 @@ async function comment(body) {
   });
 }
 
+async function closeIssue() {
+  if (!token || !repo) return;
+  await fetch(`https://api.github.com/repos/${repo}/issues/`
+    + `${issue.number}`, {
+    method: 'PATCH',
+    headers: {
+      accept: 'application/vnd.github+json',
+      authorization: `Bearer ${token}`,
+      'content-type': 'application/json',
+      'x-github-api-version': '2022-11-28',
+    },
+    body: JSON.stringify({ state: 'closed', state_reason: 'not_planned' }),
+  });
+}
+
 async function fail(errors) {
   const list = errors.map((error) => `- ${error}`).join('\n');
   await comment('Automatic submission stopped here:\n\n' + list
     + '\n\nFix the form or the export and open a new submission; '
-    + 'nothing was listed.');
+    + 'nothing was listed. This issue is closed automatically; '
+    + 'the reasons above stay visible here.');
+  await closeIssue();
   console.error(`Submission refused: ${errors.join('; ')}`);
   process.exit(1);
 }
