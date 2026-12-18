@@ -1,0 +1,63 @@
+name: Submit collection
+
+# Zip-only submission: a creator drops their exported collection zip
+# into the issue form and clicks submit. Everything else happens
+# here — download, inspect, create the listing files, regenerate the
+# index, validate, create the release, commit to main, close the
+# issue. Nothing runs on the creator's machine.
+#
+# This workflow and tools/submit.mjs come from the trusted base
+# branch. The submitted zip is data to inspect, never code to run.
+
+on:
+  issues:
+    types: [opened]
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: submit-${{ github.event.issue.number }}
+  cancel-in-progress: false
+
+jobs:
+  submit:
+    name: Submit collection
+    if: contains(github.event.issue.labels.*.name, 'collection-submission')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out main
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+
+      - name: Import, generate, validate, and release
+        id: submit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node tools/submit.mjs
+
+      - name: Commit the listing to main
+        env:
+          SLUG: ${{ steps.submit.outputs.slug }}
+          VERSION: ${{ steps.submit.outputs.version }}
+          NAME: ${{ steps.submit.outputs.name }}
+          AUTHOR: ${{ github.event.issue.user.login }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.json "collections/$SLUG"
+          git commit -m "List $NAME $VERSION (@$AUTHOR)"
+          git push origin main
+
+      - name: Close the submission issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SLUG: ${{ steps.submit.outputs.slug }}
+          VERSION: ${{ steps.submit.outputs.version }}
+          NAME: ${{ steps.submit.outputs.name }}
+        run: |
+          gh issue comment "${{ github.event.issue.number }}" --body "Listed: **$NAME** $VERSION is on the shelf as \`$SLUG\`. Updates use the same form with the same slug and a higher version."
+          gh issue close "${{ github.event.issue.number }}"
