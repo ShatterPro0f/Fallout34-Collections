@@ -6,6 +6,10 @@ body:
   - type: markdown
     attributes:
       value: |
+        The issue title above can be left exactly as it is — changing
+        it breaks nothing, and the real collection name is read from
+        your zip.
+
         Build and export your collection in Vortex first (Collections
         Workshop → Fallout 34 Wizard → Export), then attach the
         exported zip below and submit. That is the whole process:
