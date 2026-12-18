@@ -39,13 +39,13 @@ body:
   - type: input
     id: slug
     attributes:
-      label: Suggested slug
+      label: Suggested slug (optional)
       description: >-
         Permanent lowercase hyphenated identity, for example
-        capital-wasteland-overhaul. It never changes across versions.
+        capital-wasteland-overhaul. Leave blank and one is derived
+        from the collection name. For an update, keep the same slug
+        even if you renamed the collection.
       placeholder: my-collection-name
-    validations:
-      required: true
   - type: input
     id: version
     attributes:

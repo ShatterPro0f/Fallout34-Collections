@@ -22,7 +22,7 @@ export function parseSubmissionIssue(body) {
     if (key) fields[key] = value === '_No response_' ? '' : value;
   }
   const errors = [];
-  for (const required of ['slug', 'version', 'summary', 'zip']) {
+  for (const required of ['version', 'summary', 'zip']) {
     if (!fields[required]) {
       errors.push(`the form is missing ${required}`);
     }
@@ -47,4 +47,14 @@ export function parseSubmissionIssue(body) {
     contentNotes,
     zipUrl: attachment ? attachment[0] : null,
   };
+}
+
+export function slugify(name) {
+  return String(name || '')
+    .toLowerCase()
+    .normalize('NFKD').replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 80)
+    .replace(/-+$/g, '');
 }
