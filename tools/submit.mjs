@@ -15,11 +15,13 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
   MAX_ZIP_BYTES,
+  escapeMarkdown,
   loadRegistry,
   readCollectionZip,
   releaseAssetName,
   releaseTag,
   sha256,
+  singleLine,
   validateManifest,
   validateSubmission,
   validateTile,
@@ -48,6 +50,7 @@ async function comment(body) {
       'x-github-api-version': '2022-11-28',
     },
     body: JSON.stringify({ body }),
+    signal: AbortSignal.timeout(30000),
   });
 }
 
@@ -63,12 +66,28 @@ async function closeIssue() {
       'x-github-api-version': '2022-11-28',
     },
     body: JSON.stringify({ state: 'closed', state_reason: 'not_planned' }),
+    signal: AbortSignal.timeout(30000),
   });
 }
 
+// If this run created a release (or uploaded an asset to one) and
+// then fails, remove what it created so a refused submission leaves
+// no orphan download behind. Resubmitting recreates it.
+let orphanCleanup = null;
+
 async function fail(errors) {
-  const list = errors.map((error) => `- ${error}`).join('\n');
+  let cleanupNote = '';
+  if (orphanCleanup) {
+    const cleanup = orphanCleanup;
+    orphanCleanup = null;
+    try {
+      cleanupNote = await cleanup();
+    } catch { /* best effort; the refusal still stands */ }
+  }
+  const list = errors
+    .map((error) => `- ${escapeMarkdown(error)}`).join('\n');
   await comment('Automatic submission stopped here:\n\n' + list
+    + (cleanupNote ? `\n\n${cleanupNote}` : '')
     + '\n\nFix the form or the export and open a new submission; '
     + 'nothing was listed. This issue is closed automatically; '
     + 'the reasons above stay visible here.');
@@ -80,19 +99,48 @@ async function fail(errors) {
 const parsed = parseSubmissionIssue(issue.body);
 if (parsed.errors.length > 0) await fail(parsed.errors);
 
-// Download exactly the attached zip, capped.
+// Download exactly the attached zip, capped while streaming: the
+// size limit is enforced as bytes arrive, never after buffering an
+// unbounded response, and the download times out instead of hanging
+// the workflow.
 let zipBuffer;
 if (process.env.SUBMIT_ZIP_PATH) {
+  if (fs.statSync(process.env.SUBMIT_ZIP_PATH).size > MAX_ZIP_BYTES) {
+    await fail([`zip is larger than ${MAX_ZIP_BYTES} bytes`]);
+  }
   zipBuffer = fs.readFileSync(process.env.SUBMIT_ZIP_PATH);
 } else {
-  const response = await fetch(parsed.zipUrl, {
-    headers: { authorization: `Bearer ${token}` },
-  });
-  if (!response.ok) await fail(['could not download the attached zip']);
-  zipBuffer = Buffer.from(await response.arrayBuffer());
-}
-if (zipBuffer.length > MAX_ZIP_BYTES) {
-  await fail([`zip is larger than ${MAX_ZIP_BYTES} bytes`]);
+  let response;
+  try {
+    response = await fetch(parsed.zipUrl, {
+      headers: { authorization: `Bearer ${token}` },
+      signal: AbortSignal.timeout(60000),
+    });
+  } catch {
+    await fail(['could not download the attached zip']);
+  }
+  if (!response.ok || !response.body) {
+    await fail(['could not download the attached zip']);
+  }
+  const declared = Number(response.headers.get('content-length'));
+  if (Number.isFinite(declared) && declared > MAX_ZIP_BYTES) {
+    await fail([`zip is larger than ${MAX_ZIP_BYTES} bytes`]);
+  }
+  const chunks = [];
+  let total = 0;
+  try {
+    for await (const chunk of response.body) {
+      total += chunk.length;
+      if (total > MAX_ZIP_BYTES) {
+        await fail([`zip is larger than ${MAX_ZIP_BYTES} bytes`]);
+      }
+      chunks.push(chunk);
+    }
+  } catch (error) {
+    if (error?.code === 'SUBMISSION_REFUSED') throw error;
+    await fail(['could not download the attached zip']);
+  }
+  zipBuffer = Buffer.concat(chunks);
 }
 
 const { errors: zipErrors, files } = readCollectionZip(zipBuffer);
@@ -151,15 +199,15 @@ const submission = {
   collectionId: parsed.collectionId,
   owner: author,
   version: parsed.version,
-  summary: parsed.summary
+  summary: singleLine(parsed.summary
     || manifest.fallout34?.summary
-    || String(manifest.info.description).split(/(?<=[.!?])\s/)[0]
-      .slice(0, 280),
+    || String(manifest.info.description).split(/(?<=[.!?])\s/)[0])
+    .slice(0, 280),
   listedAt: baseSubmission?.listedAt || today,
   updatedAt: today,
 };
 if (parsed.contentNotes.length > 0) {
-  submission.contentNotes = parsed.contentNotes;
+  submission.contentNotes = parsed.contentNotes.map(singleLine);
 }
 // Name continuity: the stamped ID is public, so anyone can copy it
 // into their own zip. The owning-account check already refuses
@@ -212,8 +260,12 @@ if (!entry || !zip || sha256(zip) !== entry.download.sha256) {
   await fail(['generated zip does not match the index hash']);
 }
 
-// Release before the workflow commits the listing, so the index never
-// points at a missing download. Reuse an identical earlier release.
+// Release before the workflow opens the listing pull request, so
+// the index never points at a missing download. Reuse an identical
+// earlier release; refuse a conflicting one. A reused asset must be
+// byte-identical to the generated zip — size alone is not proof —
+// so check its reported digest, or download it (capped) and hash
+// it when the API reports none.
 if (token && repo && !process.env.SUBMIT_ZIP_PATH) {
   const tag = releaseTag(parsed.collectionId, entry.version);
   const assetName = releaseAssetName(parsed.collectionId, entry.version);
@@ -222,49 +274,110 @@ if (token && repo && !process.env.SUBMIT_ZIP_PATH) {
     authorization: `Bearer ${token}`,
     'x-github-api-version': '2022-11-28',
   };
-  let release = await fetch(
-    `https://api.github.com/repos/${repo}/releases/tags/${tag}`,
-    { headers });
+  const apiFetch = (url, options = {}) => fetch(url, {
+    ...options,
+    headers: { ...headers, ...(options.headers || {}) },
+    signal: AbortSignal.timeout(60000),
+  });
+  let release = await apiFetch(
+    `https://api.github.com/repos/${repo}/releases/tags/`
+    + `${encodeURIComponent(tag)}`);
+  let createdRelease = false;
   if (release.status === 404) {
-    release = await fetch(
+    release = await apiFetch(
       `https://api.github.com/repos/${repo}/releases`, {
         method: 'POST',
-        headers: { ...headers, 'content-type': 'application/json' },
+        headers: { 'content-type': 'application/json' },
         body: JSON.stringify({
           tag_name: tag,
           target_commitish: 'main',
-          name: `${entry.name} ${entry.version}`,
-          body: `Collection file for **${entry.name}** by `
-            + `${entry.author} (@${entry.owner}).\n\n${entry.summary}`
+          name: `${singleLine(entry.name)} ${entry.version}`,
+          body: `Collection file for **${escapeMarkdown(entry.name)}** by `
+            + `${escapeMarkdown(entry.author)} (@${entry.owner}).\n\n`
+            + `${escapeMarkdown(entry.summary)}`
             + '\n\nListing is not endorsement or verification: this '
             + "collection is its creator's responsibility.",
         }),
       });
+    createdRelease = release.status === 201;
   }
   if (!release.ok) await fail([`could not create release ${tag}`]);
   const releaseData = await release.json();
+  if (createdRelease) {
+    orphanCleanup = async () => {
+      await apiFetch(
+        `https://api.github.com/repos/${repo}/releases/${releaseData.id}`,
+        { method: 'DELETE' });
+      await apiFetch(
+        `https://api.github.com/repos/${repo}/git/refs/tags/`
+        + `${encodeURIComponent(tag)}`,
+        { method: 'DELETE' });
+      return `Release ${escapeMarkdown(tag)}, created by this run, `
+        + 'was removed again; resubmitting recreates it.';
+    };
+  }
   const existing = (releaseData.assets || [])
     .find((asset) => asset.name === assetName);
-  if (existing && existing.size !== entry.download.sizeBytes) {
-    await fail([`release ${tag} already has a different ${assetName}`]);
-  }
-  if (!existing) {
-    const upload = await fetch(
+  if (existing) {
+    let digestOk = existing.digest
+      ? existing.digest === `sha256:${entry.download.sha256}`
+      : false;
+    if (!existing.digest
+        && existing.size === entry.download.sizeBytes) {
+      const download = await apiFetch(
+        `https://api.github.com/repos/${repo}/releases/assets/`
+        + `${existing.id}`,
+        { headers: { accept: 'application/octet-stream' } });
+      if (download.ok && download.body) {
+        const chunks = [];
+        let total = 0;
+        for await (const chunk of download.body) {
+          total += chunk.length;
+          if (total > entry.download.sizeBytes) break;
+          chunks.push(chunk);
+        }
+        const downloaded = Buffer.concat(chunks);
+        digestOk = total === entry.download.sizeBytes
+          && sha256(downloaded) === entry.download.sha256;
+      }
+    }
+    if (existing.size !== entry.download.sizeBytes || !digestOk) {
+      await fail([`release ${tag} already has a different ${assetName}`]);
+    }
+  } else {
+    const upload = await apiFetch(
       `https://uploads.github.com/repos/${repo}/releases/`
       + `${releaseData.id}/assets?name=${encodeURIComponent(assetName)}`,
       {
         method: 'POST',
-        headers: { ...headers, 'content-type': 'application/zip' },
+        headers: { 'content-type': 'application/zip' },
         body: zip,
       });
     if (!upload.ok) await fail([`could not upload ${assetName}`]);
+    if (!createdRelease) {
+      const uploaded = await upload.json().catch(() => null);
+      if (uploaded?.id) {
+        const assetId = uploaded.id;
+        orphanCleanup = async () => {
+          await apiFetch(
+            `https://api.github.com/repos/${repo}/releases/assets/`
+            + `${assetId}`,
+            { method: 'DELETE' });
+          return `Asset ${escapeMarkdown(assetName)}, uploaded by `
+            + 'this run, was removed again; resubmitting recreates it.';
+        };
+      }
+    }
   }
 }
 
 if (process.env.GITHUB_OUTPUT) {
+  // Line-oriented sink: every value is collapsed to one line first,
+  // so a name can never inject extra workflow outputs.
   fs.appendFileSync(process.env.GITHUB_OUTPUT,
-    `collectionId=${parsed.collectionId}\nversion=${entry.version}\n`
-    + `name=${entry.name}\n`);
+    `collectionId=${singleLine(parsed.collectionId)}\n`
+    + `version=${singleLine(entry.version)}\n`
+    + `name=${singleLine(entry.name)}\n`);
 }
 console.log(`Prepared ${parsed.collectionId} ${entry.version} by @${author}: `
   + 'listing files and index generated, registry validates, '

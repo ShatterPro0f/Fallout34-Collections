@@ -73,9 +73,13 @@ Security, so problems arrive privately instead of as public issues.
 
 - Workflow permissions: **Read repository contents** as the default,
   and tick **Allow GitHub Actions to create and approve pull
-  requests**. The Validate workflow stays read-only; only the Publish
-  workflow requests write permissions, in its own file, and it runs
-  trusted base-branch code after validation succeeds.
+  requests**. The Validate workflow stays read-only. The Submit and
+  Publish workflows each request the write permissions they need in
+  their own files, and both run trusted base-branch code only: the
+  submitted zip and pull request files are inspected as data and
+  never executed. Checkouts do not persist credentials
+  (`persist-credentials: false`); the one step that pushes
+  authenticates through `gh` instead.
 - Fork pull request workflows: require approval for **all** outside
   collaborators. This does not block collection submissions: the
   Validate workflow triggers on `pull_request_target`, which runs the
@@ -95,21 +99,40 @@ a month.
 
 ## How publishing works
 
-Collection submissions publish automatically. The Validate workflow
-checks the submission as data; when it passes, the Publish workflow
-re-checks the exact validated commit, that only one listing folder
-plus the generated index changed, that the pull request author owns
-the listing, and that the generated zip matches the index hash. Then
-it creates the release, approves, and squash-merges.
+Collection submissions publish automatically, end to end. A creator
+drops their exported collection zip into the issue form; the Submit
+workflow downloads exactly that attachment (size-capped while
+streaming), inspects it, creates the listing files, regenerates the
+index, validates the whole registry, enforces ownership and version
+rules, creates the release, opens the listing pull request from a
+`submission/<collectionId>-<issue>` branch, and dispatches
+validation and publishing. The issue author is the listing owner —
+never a typed name — and an update must keep the collection name
+unless the creator ticks the rename confirmation.
 
-A maintainer is needed only when the bot refuses — it comments on the
-pull request saying why — or for takedowns, ownership transfers, and
-trust-file changes. Listing does not verify that a collection works
-or that its description is accurate; contents are the creator's
+The Validate workflow checks the submission as data. The Publish
+workflow then re-checks everything itself before merging: the exact
+validated commit, that only one listing folder plus the generated
+index changed, that the pull request author owns the listing, that
+`index.json` and `detail.json` match the checker's own generated
+output byte-for-byte, that the **Validate registry** check on that
+commit is GitHub Actions' own check run (not a same-named check
+from another app) and passed, and that the generated zip matches
+the index hash. Only then does it create (or verify and reuse) the
+release, approve where it can, and squash-merge pinned to the
+validated commit. After merging it closes the submission issue,
+deletes the submission branch, and removes outdated releases of
+that collection. If a run refuses after creating a release, it
+removes the release it created; re-running validation recreates it.
+
+A maintainer is needed only when a bot refuses — it comments saying
+why — or for takedowns, ownership transfers, and trust-file
+changes. Listing does not verify that a collection works or that
+its description is accurate; contents are the creator's
 responsibility.
 
-Issue-form submissions still need a maintainer to turn the zip into a
-listing pull request:
+`tools/import-zip.mjs` remains as a maintainer fallback for turning
+a zip into a listing pull request by hand:
 
 ```text
 node tools/import-zip.mjs <submitted.zip> --collectionId <collection-id> \
@@ -119,17 +142,21 @@ node tools/validate.mjs
 ```
 
 The owner must be the creator's GitHub account, not the maintainer's,
-or the bot will refuse the maintainer's own pull request. For a
-maintainer-submitted listing, merge it manually after the check
-passes.
+or the publish bot will refuse the maintainer's own pull request.
+For a maintainer-submitted listing, merge it manually after the
+check passes.
 
 ## Release zips
 
 One release per collection version, tagged `<collection-id>-v<version>`, with
-one asset named `<collection-id>-<version>.zip`. The publish bot creates it
+one asset named `<collection-id>-<version>.zip`. The bots create it
 before merging, generated deterministically so its hash matches the
-index. If a pull request is rejected after its release was created,
-delete the release and its tag.
+index; a reused asset is verified by digest, not size alone. Only
+the latest version of a collection stays downloadable — the publish
+bot deletes older releases whose tag parses as exactly
+`<collection-id>-v<version>` for that collection. If a submission
+is refused after its release was created, the bot that created it
+deletes the release and its tag itself.
 
 ## Removing a listing
 

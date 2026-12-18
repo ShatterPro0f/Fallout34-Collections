@@ -195,6 +195,26 @@
       "type": "string"
     },
     "plugins": {
+      "description": "Load-order plugin file names carried by the collection, validated as bare .esp/.esm/.esl names.",
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "enabled": {
+            "type": "boolean"
+          },
+          "name": {
+            "maxLength": 300,
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "enabled"
+        ],
+        "type": "object"
+      },
+      "maxItems": 2000,
       "type": "array"
     },
     "recommendedCount": {

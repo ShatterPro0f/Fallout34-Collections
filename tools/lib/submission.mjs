@@ -31,11 +31,25 @@ export function parseSubmissionIssue(body) {
   }
   // The zip must be a GitHub issue attachment, never an arbitrary
   // link: the bot downloads exactly what was attached to the issue.
-  const attachment = /https:\/\/github\.com\/user-attachments\/files\/[^\s)]+/
-    .exec(fields.zip || '');
+  // The whole URL must match the attachment shape — numeric file id
+  // and one plain .zip file name, no extra path segments, no query,
+  // no fragment, no percent-encoding, no traversal — so nothing can
+  // be smuggled past the prefix into a different download.
+  const candidates = (fields.zip || '')
+    .match(/https:\/\/github\.com\/user-attachments\/[^\s)<>"']+/g) || [];
+  const attachmentRe =
+    /^https:\/\/github\.com\/user-attachments\/files\/([0-9]+)\/([A-Za-z0-9][A-Za-z0-9._-]*\.zip)$/i;
+  const valid = candidates.filter((candidate) => {
+    const match = attachmentRe.exec(candidate);
+    return match && !match[2].includes('..');
+  });
+  const attachment = valid.length > 0 ? [valid[0]] : null;
   if (fields.zip && !attachment) {
     errors.push('attach the exported zip to the issue itself; '
       + 'links to file hosts are not accepted');
+  }
+  if (new Set(valid).size > 1) {
+    errors.push('attach exactly one exported zip to the issue');
   }
   const contentNotes = fields.contentNotes
     ? fields.contentNotes.split(';').map((note) => note.trim())
