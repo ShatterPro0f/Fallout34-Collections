@@ -20,7 +20,14 @@ permissions:
   issues: write
 
 concurrency:
-  group: publish-${{ github.event.workflow_run.head_sha }}
+  # Keyed by pull request on both doors in, so the dispatched run
+  # and the workflow_run for the same submission cannot publish at
+  # the same time. (The dispatch event has no workflow_run, so a
+  # head_sha-only key collapsed every dispatch into one group.)
+  group: >-
+    publish-${{ github.event.client_payload.pr_number ||
+    github.event.workflow_run.pull_requests[0].number ||
+    github.event.workflow_run.head_sha }}
   cancel-in-progress: false
 
 jobs:
@@ -42,11 +49,24 @@ jobs:
         id: head
         env:
           GH_TOKEN: ${{ github.token }}
+          EVENT_NAME: ${{ github.event_name }}
+          PR_NUMBER: ${{ github.event.client_payload.pr_number }}
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+          REPO: ${{ github.repository }}
         run: |
-          if [ "${{ github.event_name }}" = "repository_dispatch" ]; then
-            SHA=$(gh api "repos/${{ github.repository }}/pulls/${{ github.event.client_payload.pr_number }}" --jq .head.sha)
+          if [ "$EVENT_NAME" = "repository_dispatch" ]; then
+            case "$PR_NUMBER" in
+              ''|*[!0-9]*) echo "pull request number is not numeric" >&2; exit 1 ;;
+            esac
+            SHA=$(gh api "repos/$REPO/pulls/$PR_NUMBER" --jq .head.sha)
           else
-            SHA="${{ github.event.workflow_run.head_sha }}"
+            SHA="$HEAD_SHA"
+          fi
+          case "$SHA" in
+            *[!0-9a-f]*|'') echo "head sha is not a commit sha" >&2; exit 1 ;;
+          esac
+          if [ "${#SHA}" -ne 40 ]; then
+            echo "head sha is not a full commit sha" >&2; exit 1
           fi
           echo "sha=$SHA" >> "$GITHUB_OUTPUT"
 
