@@ -64,9 +64,9 @@ export function slugify(name) {
 // Identity: a random ID generated for the collection and stamped
 // into the exported zip by the extension (fallout34.registry.collectionId).
 // It is specific to the collection, survives renames, and creators
-// never see or track it. The only unstamped exports are ones made
-// before stamping shipped; those get a random ID assigned here on
-// first submission, and every later export carries the stamp.
+// never see or track it. An export without the stamp was not made
+// by a current extension and is refused: update the extension and
+// export again.
 import { randomBytes } from 'node:crypto';
 
 const ID_ALPHABET = 'abcdefghijklmnopqrstuvwxyz0123456789';
@@ -78,10 +78,14 @@ export function generateCollectionId() {
   return `f34-${id}`;
 }
 
-export function resolveCollectionId({ stampedCollectionId, existing }) {
-  if (stampedCollectionId) return { collectionId: stampedCollectionId, errors: [] };
-  const taken = new Set(existing.map((listing) => listing.collectionId));
-  let collectionId = generateCollectionId();
-  while (taken.has(collectionId)) collectionId = generateCollectionId();
-  return { collectionId, errors: [] };
+export function resolveCollectionId({ stampedCollectionId }) {
+  if (stampedCollectionId) {
+    return { collectionId: stampedCollectionId, errors: [] };
+  }
+  return {
+    collectionId: null,
+    errors: ['this zip carries no collection ID, so it was not '
+      + 'exported by a current version of the extension; update the '
+      + 'extension, export the collection again, and resubmit'],
+  };
 }
