@@ -36,13 +36,19 @@ if (!token || !repo || !eventPath) {
 
 const event = JSON.parse(fs.readFileSync(eventPath, 'utf8'));
 const run = event.workflow_run;
-if (!run || run.conclusion !== 'success'
-    || run.event !== 'pull_request_target') {
+// Two doors in: a validated pull request (workflow_run), or the
+// zip-only submit bot dispatching us for the pull request it opened
+// (repository_dispatch; pull requests opened with GITHUB_TOKEN do
+// not trigger workflows, so the submit bot hands over explicitly).
+const dispatchedPr = event.action === 'publish-submission'
+  ? event.client_payload?.pr_number : null;
+if (!dispatchedPr && (!run || run.conclusion !== 'success'
+    || run.event !== 'pull_request_target')) {
   console.log('Not a successful validation of a pull request; '
     + 'nothing to publish.');
   process.exit(0);
 }
-const headSha = run.head_sha;
+let headSha = run?.head_sha;
 
 async function api(method, route, body, raw = null) {
   const response = await fetch(`https://api.github.com${route}`, {
@@ -82,13 +88,23 @@ async function refuse(prNumber, reasons) {
 
 // Find the open pull request this validation ran for, pinned to the
 // exact commit that passed.
-const associated = await api(
-  'GET', `/repos/${repo}/commits/${headSha}/pulls`);
-const pr = Array.isArray(associated.data)
-  ? associated.data.find((candidate) => candidate.state === 'open'
-    && candidate.base?.ref === 'main'
-    && candidate.head?.sha === headSha)
-  : null;
+let pr = null;
+if (dispatchedPr) {
+  const result = await api('GET', `/repos/${repo}/pulls/${dispatchedPr}`);
+  if (result.status === 200 && result.data.state === 'open'
+      && result.data.base?.ref === 'main') {
+    pr = result.data;
+    headSha = pr.head.sha;
+  }
+} else {
+  const associated = await api(
+    'GET', `/repos/${repo}/commits/${headSha}/pulls`);
+  pr = Array.isArray(associated.data)
+    ? associated.data.find((candidate) => candidate.state === 'open'
+      && candidate.base?.ref === 'main'
+      && candidate.head?.sha === headSha)
+    : null;
+}
 if (!pr) {
   console.log('No open pull request matches the validated commit; '
     + 'nothing to publish.');
@@ -139,11 +155,18 @@ if (baseSubmission.status === 200) {
 } else if (baseSubmission.status !== 404) {
   await refuse(pr.number, ['could not read the current listing owner']);
 }
-const ownerErrors = ownershipErrors({
-  author: pr.user.login,
-  baseOwner,
-  submissionOwner: entry.owner,
-});
+// Bot-opened submission pull requests carry the issue author's
+// identity in the listing owner, already checked by the submit bot
+// against the issue author. Human pull requests must match directly.
+const botOpened = pr.user.login === 'github-actions[bot]'
+  && pr.head.ref.startsWith('submission/');
+const ownerErrors = botOpened
+  ? ownershipErrors({
+    author: entry.owner, baseOwner, submissionOwner: entry.owner,
+  })
+  : ownershipErrors({
+    author: pr.user.login, baseOwner, submissionOwner: entry.owner,
+  });
 if (ownerErrors.length > 0) {
   await refuse(pr.number, ownerErrors);
 }
@@ -210,6 +233,26 @@ if (existingAsset) {
     await refuse(pr.number,
       [`could not upload ${assetName} to release ${tag}`]);
   }
+}
+
+// The ruleset requires the Validate registry check on this commit.
+// For bot-opened pull requests the submit bot dispatched that check
+// separately; wait for it here so the merge is not rejected.
+for (let attempt = 0; attempt < 30; attempt += 1) {
+  const checks = await api('GET',
+    `/repos/${repo}/commits/${headSha}/check-runs?per_page=100`);
+  const validate = (checks.data?.check_runs || [])
+    .find((check) => check.name === 'Validate registry');
+  if (validate?.status === 'completed'
+      && validate.conclusion === 'success') break;
+  if (validate?.status === 'completed') {
+    await refuse(pr.number, ['Validate registry check did not pass']);
+  }
+  if (attempt === 29) {
+    await refuse(pr.number,
+      ['Validate registry check has not completed yet']);
+  }
+  await new Promise((resolve) => { setTimeout(resolve, 10000); });
 }
 
 // Approve and merge, pinned to the validated commit. If the branch
