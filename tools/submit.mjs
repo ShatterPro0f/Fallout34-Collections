@@ -134,7 +134,10 @@ const submission = {
   collectionId: parsed.collectionId,
   owner: author,
   version: parsed.version,
-  summary: parsed.summary,
+  summary: parsed.summary
+    || manifest.fallout34?.summary
+    || String(manifest.info.description).split(/(?<=[.!?])\s/)[0]
+      .slice(0, 280),
   listedAt: baseSubmission?.listedAt || today,
   updatedAt: today,
 };

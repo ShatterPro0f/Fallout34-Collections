@@ -23,7 +23,7 @@ export function parseSubmissionIssue(body) {
     if (key) fields[key] = value === '_No response_' ? '' : value;
   }
   const errors = [];
-  for (const required of ['version', 'summary', 'zip']) {
+  for (const required of ['version', 'zip']) {
     if (!fields[required]) {
       errors.push(`the form is missing ${required}`);
     }

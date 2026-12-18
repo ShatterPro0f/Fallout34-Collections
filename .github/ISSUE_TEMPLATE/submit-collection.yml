@@ -23,10 +23,11 @@ body:
   - type: textarea
     id: summary
     attributes:
-      label: Card summary
-      description: One or two plain sentences, at most 280 characters.
-    validations:
-      required: true
+      label: Card summary (optional)
+      description: >-
+        One or two plain sentences shown on the browse card, at most
+        280 characters. Leave blank to use the summary from your
+        exported zip.
   - type: input
     id: content-notes
     attributes:
