@@ -286,7 +286,7 @@ if (botOpened) {
   }
 }
 
-const submissionIssue = /Closes #(\d+)/.exec(pr.body || '');
+const submissionIssue = /Closes\s+#(\d+)/.exec(pr.body || '');
 const merge = await api('PUT', `/repos/${repo}/pulls/${pr.number}/merge`, {
   merge_method: 'squash',
   sha: headSha,
