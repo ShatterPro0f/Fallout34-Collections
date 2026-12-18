@@ -3,7 +3,7 @@
     "author": "ShatterPro0f",
     "authorUrl": "",
     "name": "F34 Test Collection",
-    "description": "Test collection for testing\n\nInstall Fallout 34 and the Fallout 34 Prerequisites collection first, and finish the base conversion. This collection assumes both are already in place and does not carry them. Optional-component prerequisites are also left out; nothing is forced onto this collection.\n\nThen install this collection from the Collections tab and let every download finish. Fallout 3 / New Vegas mods download as their original files; Vortex converts them locally on Deploy / Play / Convert now, exactly like mods you downloaded yourself. Fallout 4 mods install as usual.\n\nRequired mods install first. When they are done, Vortex shows its collection-complete popup and asks about the recommended mods: choose Install optional mods to get them, or No Thanks to skip them.\n\nDeploy, run Check setup on the Fallout 34 tab, fix anything it lists, then Play from Vortex.\n\nInstall Fallout 34 and the Fallout 34 Prerequisites collection first, and finish the base conversion. This collection assumes both are already in place and does not carry them. Optional-component prerequisites are also left out; nothing is forced onto this collection.\n\nThen install this collection from the Collections tab and let every download finish. Fallout 3 / New Vegas mods download as their original files; Vortex converts them locally on Deploy / Play / Convert now, exactly like mods you downloaded yourself. Fallout 4 mods install as usual.\n\nRequired mods install first. When they are done, Vortex shows its collection-complete popup and asks about the recommended mods: choose Install optional mods to get them, or No Thanks to skip them.\n\nDeploy, run Check setup on the Fallout 34 tab, fix anything it lists, then Play from Vortex.",
+    "description": "Test collection for testing",
     "installInstructions": "Install Fallout 34 and the Fallout 34 Prerequisites collection first, and finish the base conversion. This collection assumes both are already in place and does not carry them. Optional-component prerequisites are also left out; nothing is forced onto this collection.\n\nThen install this collection from the Collections tab and let every download finish. Fallout 3 / New Vegas mods download as their original files; Vortex converts them locally on Deploy / Play / Convert now, exactly like mods you downloaded yourself. Fallout 4 mods install as usual.\n\nRequired mods install first. When they are done, Vortex shows its collection-complete popup and asks about the recommended mods: choose Install optional mods to get them, or No Thanks to skip them.\n\nDeploy, run Check setup on the Fallout 34 tab, fix anything it lists, then Play from Vortex.",
     "domainName": "fallout4",
     "gameVersions": [
@@ -12,7 +12,7 @@
   },
   "mods": [
     {
-      "name": "223237",
+      "name": "homemadeppsh 3",
       "version": "",
       "optional": false,
       "domainName": "newvegas",
@@ -24,7 +24,7 @@
       }
     },
     {
-      "name": "254695",
+      "name": "quad crowbar 2",
       "version": "",
       "optional": false,
       "domainName": "fallout3",
@@ -36,10 +36,11 @@
       }
     },
     {
-      "name": "ChristmasInTheWasteland_EN_v1.0.1",
+      "name": "ChristmasInTheWasteland EN v1.0.1",
       "logicalFileName": "ChristmasInTheWasteland_EN_v1.0.1",
       "version": "1.0.1",
       "author": "jesusconde",
+      "fileSize": 45359132,
       "optional": false,
       "domainName": "fallout4",
       "phase": 0,
@@ -56,6 +57,7 @@
       "logicalFileName": "Cinnamon Sweetrolls (ESL-BA2) 111780 1.1 2026-12-02T16-20Z Gpr9A6b5C",
       "version": "1.1",
       "author": "JustWanya",
+      "fileSize": 5218168,
       "optional": false,
       "domainName": "fallout4",
       "phase": 0,
@@ -71,6 +73,7 @@
       "logicalFileName": "Service Carbine-80982-1-1682975285",
       "version": "1",
       "author": "Squid762",
+      "fileSize": 67835,
       "optional": false,
       "domainName": "newvegas",
       "phase": 0,
@@ -87,6 +90,7 @@
       "logicalFileName": "Sewer Lid Remade - 1K 101017 1.00 2026-12-12T03-00Z YpisGs3G",
       "version": "1.00",
       "author": "Spifferino",
+      "fileSize": 1600812,
       "optional": false,
       "domainName": "newvegas",
       "phase": 0,
@@ -103,6 +107,7 @@
       "logicalFileName": "T51b DX-5912",
       "version": "",
       "author": "weijiesen",
+      "fileSize": 8047525,
       "optional": true,
       "domainName": "fallout3",
       "phase": 0,
@@ -118,6 +123,7 @@
       "logicalFileName": "Wasteland Novice Armor-18763-v1",
       "version": "v1",
       "author": "Ghouls0Rules",
+      "fileSize": 1117502,
       "optional": true,
       "domainName": "fallout3",
       "phase": 0,

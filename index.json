@@ -7,19 +7,21 @@
       "author": "ShatterPro0f",
       "owner": "ShatterPro0f",
       "summary": "A test collection for testing collections",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "listedAt": "2026-12-18",
       "updatedAt": "2026-12-18",
       "modCount": 8,
       "requiredCount": 6,
       "recommendedCount": 2,
-      "sizeBytes": 19619,
+      "sizeBytes": 18086,
+      "modsSizeBytes": 61410974,
+      "modsSizeKnownCount": 6,
       "tile": "collections/f34-dgyc092dgfab/tile.jpg",
       "detail": "collections/f34-dgyc092dgfab/detail.json",
       "download": {
-        "url": "https://github.com/ShatterPro0f/Fallout34-Collections/releases/download/f34-dgyc092dgfab-v1.0.0/f34-dgyc092dgfab-1.0.0.zip",
-        "sha256": "c4fe5a259b3dbf9f953813376e47773e44dd5fa6e30306e38d3a28ce60c6d91c",
-        "sizeBytes": 19619
+        "url": "https://github.com/ShatterPro0f/Fallout34-Collections/releases/download/f34-dgyc092dgfab-v1.0.1/f34-dgyc092dgfab-1.0.1.zip",
+        "sha256": "eaf0b08afc1e45405145526fb25bb442c54b137edae801b087d3d932b7682757",
+        "sizeBytes": 18086
       }
     }
   ]
