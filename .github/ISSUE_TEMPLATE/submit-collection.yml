@@ -23,20 +23,6 @@ body:
         `collection.json` and `gameart.jpg`: no mod files, no
         converted output, no executables.
   - type: input
-    id: collection-name
-    attributes:
-      label: Collection name
-      description: Exactly as it appears in Vortex.
-    validations:
-      required: true
-  - type: input
-    id: author
-    attributes:
-      label: Author name
-      description: The name shown on the card.
-    validations:
-      required: true
-  - type: input
     id: version
     attributes:
       label: Collection version
@@ -48,15 +34,6 @@ body:
     attributes:
       label: Card summary
       description: One or two plain sentences, at most 280 characters.
-    validations:
-      required: true
-  - type: textarea
-    id: description
-    attributes:
-      label: Description
-      description: >-
-        What the collection does, what it needs, and anything a user
-        should know before installing. Plain text.
     validations:
       required: true
   - type: input
