@@ -1,0 +1,142 @@
+{
+  "formatVersion": 1,
+  "collectionId": "f34-dgyc092dgfab",
+  "name": "F34 Test Collection",
+  "author": "ShatterPro0f",
+  "owner": "ShatterPro0f",
+  "summary": "A test collection for testing collections",
+  "description": "Test collection for testing\n\nInstall Fallout 34 and the Fallout 34 Prerequisites collection first, and finish the base conversion. This collection assumes both are already in place and does not carry them. Optional-component prerequisites are also left out; nothing is forced onto this collection.\n\nThen install this collection from the Collections tab and let every download finish. Fallout 3 / New Vegas mods download as their original files; Vortex converts them locally on Deploy / Play / Convert now, exactly like mods you downloaded yourself. Fallout 4 mods install as usual.\n\nRequired mods install first. When they are done, Vortex shows its collection-complete popup and asks about the recommended mods: choose Install optional mods to get them, or No Thanks to skip them.\n\nDeploy, run Check setup on the Fallout 34 tab, fix anything it lists, then Play from Vortex.\n\nInstall Fallout 34 and the Fallout 34 Prerequisites collection first, and finish the base conversion. This collection assumes both are already in place and does not carry them. Optional-component prerequisites are also left out; nothing is forced onto this collection.\n\nThen install this collection from the Collections tab and let every download finish. Fallout 3 / New Vegas mods download as their original files; Vortex converts them locally on Deploy / Play / Convert now, exactly like mods you downloaded yourself. Fallout 4 mods install as usual.\n\nRequired mods install first. When they are done, Vortex shows its collection-complete popup and asks about the recommended mods: choose Install optional mods to get them, or No Thanks to skip them.\n\nDeploy, run Check setup on the Fallout 34 tab, fix anything it lists, then Play from Vortex.",
+  "version": "1.0.3",
+  "listedAt": "2026-12-18",
+  "updatedAt": "2026-12-18",
+  "modCount": 8,
+  "requiredCount": 6,
+  "recommendedCount": 2,
+  "tile": "collections/f34-dgyc092dgfab/tile.jpg",
+  "download": {
+    "url": "https://github.com/ShatterPro0f/Fallout34-Collections/releases/download/f34-dgyc092dgfab-v1.0.3/f34-dgyc092dgfab-1.0.3.zip",
+    "sha256": "c4fe5a259b3dbf9f953813376e47773e44dd5fa6e30306e38d3a28ce60c6d91c",
+    "sizeBytes": 19619
+  },
+  "mods": [
+    {
+      "name": "223237",
+      "optional": false,
+      "phase": 0,
+      "domainName": "newvegas",
+      "logicalFileName": "223237",
+      "source": {
+        "type": "direct",
+        "url": "https://gamebanana.com/dl/223237"
+      }
+    },
+    {
+      "name": "254695",
+      "optional": false,
+      "phase": 0,
+      "domainName": "fallout3",
+      "logicalFileName": "254695",
+      "source": {
+        "type": "direct",
+        "url": "https://gamebanana.com/dl/254695"
+      }
+    },
+    {
+      "name": "ChristmasInTheWasteland_EN_v1.0.1",
+      "author": "jesusconde",
+      "version": "1.0.1",
+      "optional": false,
+      "phase": 0,
+      "domainName": "fallout4",
+      "logicalFileName": "ChristmasInTheWasteland_EN_v1.0.1",
+      "source": {
+        "type": "nexus",
+        "url": "https://www.nexusmods.com/fallout4/mods/112591?tab=files&file_id=426158",
+        "modId": 112591,
+        "fileId": 426158,
+        "updatePolicy": "exact"
+      }
+    },
+    {
+      "name": "Cinnamon Sweetrolls (ESL-BA2) 111780 1.1 2026-12-02T16-20Z Gpr9A6b5C",
+      "author": "JustWanya",
+      "version": "1.1",
+      "optional": false,
+      "phase": 0,
+      "domainName": "fallout4",
+      "logicalFileName": "Cinnamon Sweetrolls (ESL-BA2) 111780 1.1 2026-12-02T16-20Z Gpr9A6b5C",
+      "source": {
+        "type": "nexus",
+        "url": "https://www.nexusmods.com/fallout4/mods/111780?tab=files",
+        "modId": 111780,
+        "updatePolicy": "latest"
+      }
+    },
+    {
+      "name": "Service Carbine-80982-1-1682975285",
+      "author": "Squid762",
+      "version": "1",
+      "optional": false,
+      "phase": 0,
+      "domainName": "newvegas",
+      "logicalFileName": "Service Carbine-80982-1-1682975285",
+      "source": {
+        "type": "nexus",
+        "url": "https://www.nexusmods.com/newvegas/mods/80982?tab=files&file_id=1000108590",
+        "modId": 80982,
+        "fileId": 1000108590,
+        "updatePolicy": "exact"
+      }
+    },
+    {
+      "name": "Sewer Lid Remade - 1K 101017 1.00 2026-12-12T03-00Z YpisGs3G",
+      "author": "Spifferino",
+      "version": "1.00",
+      "optional": false,
+      "phase": 0,
+      "domainName": "newvegas",
+      "logicalFileName": "Sewer Lid Remade - 1K 101017 1.00 2026-12-12T03-00Z YpisGs3G",
+      "source": {
+        "type": "nexus",
+        "url": "https://www.nexusmods.com/newvegas/mods/101017?tab=files&file_id=1000186478",
+        "modId": 101017,
+        "fileId": 1000186478,
+        "updatePolicy": "exact"
+      }
+    },
+    {
+      "name": "T51b DX-5912",
+      "author": "weijiesen",
+      "optional": true,
+      "phase": 0,
+      "domainName": "fallout3",
+      "logicalFileName": "T51b DX-5912",
+      "source": {
+        "type": "nexus",
+        "url": "https://www.nexusmods.com/fallout3/mods/5912?tab=files",
+        "modId": 5912,
+        "updatePolicy": "latest"
+      }
+    },
+    {
+      "name": "Wasteland Novice Armor-18763-v1",
+      "author": "Ghouls0Rules",
+      "version": "v1",
+      "optional": true,
+      "phase": 0,
+      "domainName": "fallout3",
+      "logicalFileName": "Wasteland Novice Armor-18763-v1",
+      "source": {
+        "type": "nexus",
+        "url": "https://www.nexusmods.com/fallout3/mods/18763?tab=files&file_id=1000000617",
+        "modId": 18763,
+        "fileId": 1000000617,
+        "updatePolicy": "exact"
+      }
+    }
+  ],
+  "installInstructions": "Install Fallout 34 and the Fallout 34 Prerequisites collection first, and finish the base conversion. This collection assumes both are already in place and does not carry them. Optional-component prerequisites are also left out; nothing is forced onto this collection.\n\nThen install this collection from the Collections tab and let every download finish. Fallout 3 / New Vegas mods download as their original files; Vortex converts them locally on Deploy / Play / Convert now, exactly like mods you downloaded yourself. Fallout 4 mods install as usual.\n\nRequired mods install first. When they are done, Vortex shows its collection-complete popup and asks about the recommended mods: choose Install optional mods to get them, or No Thanks to skip them.\n\nDeploy, run Check setup on the Fallout 34 tab, fix anything it lists, then Play from Vortex.",
+  "gameVersions": [
+    "1.11.240"
+  ]
+}
