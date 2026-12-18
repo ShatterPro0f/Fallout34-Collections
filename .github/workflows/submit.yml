@@ -3,8 +3,8 @@ name: Submit collection
 # Zip-only submission: a creator drops their exported collection zip
 # into the issue form and clicks submit. Everything else happens
 # here — download, inspect, create the listing files, regenerate the
-# index, validate, create the release, commit to main, close the
-# issue. Nothing runs on the creator's machine.
+# index, validate, create the release, open the listing pull
+# request, and hand it to the publish bot. Nothing runs on the creator's machine.
 #
 # This workflow and tools/submit.mjs come from the trusted base
 # branch. The submitted zip is data to inspect, never code to run.
@@ -16,6 +16,8 @@ on:
 permissions:
   contents: write
   issues: write
+  pull-requests: write
+  actions: write
 
 concurrency:
   group: submit-${{ github.event.issue.number }}
@@ -39,25 +41,37 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: node tools/submit.mjs
 
-      - name: Commit the listing to main
-        env:
-          SLUG: ${{ steps.submit.outputs.slug }}
-          VERSION: ${{ steps.submit.outputs.version }}
-          NAME: ${{ steps.submit.outputs.name }}
-          AUTHOR: ${{ github.event.issue.user.login }}
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add index.json "collections/$SLUG"
-          git commit -m "List $NAME $VERSION (@$AUTHOR)"
-          git push origin main
-
-      - name: Close the submission issue
+      - name: Open the listing pull request
+        id: pr
         env:
           GH_TOKEN: ${{ github.token }}
           SLUG: ${{ steps.submit.outputs.slug }}
           VERSION: ${{ steps.submit.outputs.version }}
           NAME: ${{ steps.submit.outputs.name }}
+          AUTHOR: ${{ github.event.issue.user.login }}
+          ISSUE: ${{ github.event.issue.number }}
         run: |
-          gh issue comment "${{ github.event.issue.number }}" --body "Listed: **$NAME** $VERSION is on the shelf as \`$SLUG\`. Updates use the same form with the same slug and a higher version."
-          gh issue close "${{ github.event.issue.number }}"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          BRANCH="submission/$SLUG-$ISSUE"
+          git checkout -b "$BRANCH"
+          git add index.json "collections/$SLUG"
+          git commit -m "List $NAME $VERSION (@$AUTHOR)"
+          git push origin "$BRANCH"
+          PR_URL=$(gh pr create --base main --head "$BRANCH" \
+            --title "List $NAME $VERSION (@$AUTHOR)" \
+            --body "Zip-only submission from #$ISSUE by @$AUTHOR. File creation, index generation, validation, and ownership checks ran automatically. Closes #$ISSUE.")
+          echo "pr_number=${PR_URL##*/}" >> "$GITHUB_OUTPUT"
+          echo "branch=$BRANCH" >> "$GITHUB_OUTPUT"
+
+      - name: Dispatch validation and publishing
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ steps.pr.outputs.pr_number }}
+          BRANCH: ${{ steps.pr.outputs.branch }}
+        run: |
+          gh workflow run validate.yml --ref "$BRANCH"
+          gh api "repos/${{ github.repository }}/dispatches" \
+            -f event_type=publish-submission \
+            -F "client_payload[pr_number]=$PR_NUMBER"
+          gh issue comment "${{ github.event.issue.number }}" --body "Checks passed and the listing pull request is open; it publishes automatically once validation completes. Nothing else is needed from you."
