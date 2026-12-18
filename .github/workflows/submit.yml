@@ -36,6 +36,10 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: main
+          # The token is not left in the checkout's git config for
+          # later steps (or anything the submission could reach) to
+          # read; the push step authenticates through gh instead.
+          persist-credentials: false
 
       - name: Import, generate, validate, and release
         id: submit
@@ -59,6 +63,7 @@ jobs:
           git checkout -b "$BRANCH"
           git add index.json "collections/$COLLECTION_ID"
           git commit -m "List $NAME $VERSION (@$AUTHOR)"
+          gh auth setup-git
           git push origin "$BRANCH"
           PR_URL=$(gh pr create --base main --head "$BRANCH" \
             --title "List $NAME $VERSION (@$AUTHOR)" \
@@ -71,9 +76,14 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           PR_NUMBER: ${{ steps.pr.outputs.pr_number }}
           BRANCH: ${{ steps.pr.outputs.branch }}
+          ISSUE: ${{ github.event.issue.number }}
+          REPO: ${{ github.repository }}
         run: |
+          case "$PR_NUMBER" in
+            ''|*[!0-9]*) echo "pull request number is not numeric" >&2; exit 1 ;;
+          esac
           gh workflow run validate.yml --ref "$BRANCH"
-          gh api "repos/${{ github.repository }}/dispatches" \
+          gh api "repos/$REPO/dispatches" \
             -f event_type=publish-submission \
             -F "client_payload[pr_number]=$PR_NUMBER"
-          gh issue comment "${{ github.event.issue.number }}" --body "Checks passed and the listing pull request is open; it publishes automatically once validation completes. Nothing else is needed from you."
+          gh issue comment "$ISSUE" --body "Checks passed and the listing pull request is open; it publishes automatically once validation completes. Nothing else is needed from you."
