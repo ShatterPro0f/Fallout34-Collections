@@ -23,7 +23,7 @@ body:
   - type: textarea
     id: summary
     attributes:
-      label: Card summary (optional)
+      label: Collection summary (optional)
       description: >-
         One or two plain sentences shown on the browse card, at most
         280 characters. Leave blank to use the summary from your
