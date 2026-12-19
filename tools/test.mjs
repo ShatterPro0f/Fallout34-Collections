@@ -701,6 +701,44 @@ test('attachment URL must match the whole attachment shape', () => {
   }
 });
 
+test('staging release zip accepted only on the author fork', () => {
+  const bodyFor = (url) => [
+    '### Collection version', '', '1.0.0', '',
+    '### Exported collection zip', '', url,
+  ].join('\n');
+  const staged = 'https://github.com/Creator/Fallout34-Collections'
+    + '/releases/download/f34-upload-f34-abcdefghijkl-ab12cd34/'
+    + 'My-Collection.zip';
+  const good = parseSubmissionIssue(bodyFor(staged), 'creator');
+  assert.deepEqual(good.errors, []);
+  assert.equal(good.zipUrl, staged);
+  for (const [url, author] of [
+    // Someone else's fork: identity must be the issue author.
+    [staged, 'Mallory'],
+    // No author known: staging route cannot be verified.
+    [staged, undefined],
+    // Wrong repository name.
+    [staged.replace('Fallout34-Collections', 'Other-Repo'), 'Creator'],
+    // Tag without the staging prefix.
+    [staged.replace('f34-upload-', 'release-'), 'Creator'],
+    // Extra path segment / query / traversal shapes.
+    [`${staged}/extra`, 'Creator'],
+    [`${staged}?download=1`, 'Creator'],
+    [staged.replace('My-Collection.zip', '..zip'), 'Creator'],
+    [staged.replace('My-Collection.zip', 'My-Collection.exe'), 'Creator'],
+  ]) {
+    const parsed = parseSubmissionIssue(bodyFor(url), author);
+    assert.ok(parsed.errors.length > 0, url);
+    assert.equal(parsed.zipUrl, null, url);
+  }
+  // Attachment plus staging link is two zips: refused.
+  const both = parseSubmissionIssue(bodyFor(
+    'https://github.com/user-attachments/files/12345/My.zip\n'
+    + staged), 'Creator');
+  assert.ok(both.errors.some(
+    (error) => error.includes('exactly one')), both.errors.join('; '));
+});
+
 test('validate check identity requires GitHub Actions app and exact sha', () => {
   const sha = 'a'.repeat(40);
   const run = (overrides) => ({

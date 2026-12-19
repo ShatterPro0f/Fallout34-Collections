@@ -1,7 +1,9 @@
 #!/usr/bin/env node
 // Zip-only submission bot. A creator drops their exported collection
-// zip into the issue form and clicks submit; this script does the
-// rest on our side: download the attachment, inspect it, create or
+// zip into the issue form and clicks submit — or uses the extension
+// Upload action, which stages the zip on their own fork and opens
+// the same issue shape; this script does the
+// rest on our side: download the zip, inspect it, create or
 // update the listing files, regenerate the index, validate the whole
 // registry, enforce ownership and version rules, and create the
 // release. The workflow then commits the listing to main and closes
@@ -96,10 +98,11 @@ async function fail(errors) {
   process.exit(1);
 }
 
-const parsed = parseSubmissionIssue(issue.body);
+const parsed = parseSubmissionIssue(issue.body, author);
 if (parsed.errors.length > 0) await fail(parsed.errors);
 
-// Download exactly the attached zip, capped while streaming: the
+// Download exactly the submitted zip (issue attachment, or the
+// staging asset on the author's own fork), capped while streaming: the
 // size limit is enforced as bytes arrive, never after buffering an
 // unbounded response, and the download times out instead of hanging
 // the workflow.
@@ -117,10 +120,10 @@ if (process.env.SUBMIT_ZIP_PATH) {
       signal: AbortSignal.timeout(60000),
     });
   } catch {
-    await fail(['could not download the attached zip']);
+    await fail(['could not download the submitted zip']);
   }
   if (!response.ok || !response.body) {
-    await fail(['could not download the attached zip']);
+    await fail(['could not download the submitted zip']);
   }
   const declared = Number(response.headers.get('content-length'));
   if (Number.isFinite(declared) && declared > MAX_ZIP_BYTES) {
@@ -138,7 +141,7 @@ if (process.env.SUBMIT_ZIP_PATH) {
     }
   } catch (error) {
     if (error?.code === 'SUBMISSION_REFUSED') throw error;
-    await fail(['could not download the attached zip']);
+    await fail(['could not download the submitted zip']);
   }
   zipBuffer = Buffer.concat(chunks);
 }
