@@ -14,10 +14,9 @@ on:
   repository_dispatch:
     types: [publish-submission]
 
-permissions:
-  contents: write
-  pull-requests: write
-  issues: write
+# No workflow-level grants: the write scopes live on the one job
+# below that needs them, and nowhere else.
+permissions: {}
 
 concurrency:
   # Keyed by pull request on both doors in, so the dispatched run
@@ -39,6 +38,13 @@ jobs:
       github.event.workflow_run.event == 'pull_request_target')
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    # contents: release + merge; pull-requests: approve/merge the
+    # listing PR; issues: close the submission. All required by
+    # this bot's job, scoped to it only.
+    permissions:
+      contents: write
+      pull-requests: write
+      issues: write
     steps:
       - name: Check out the trusted base branch
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
