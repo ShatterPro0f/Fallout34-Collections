@@ -13,11 +13,9 @@ on:
   issues:
     types: [opened]
 
-permissions:
-  contents: write
-  issues: write
-  pull-requests: write
-  actions: write
+# No workflow-level grants: the write scopes live on the one job
+# below that needs them, and nowhere else.
+permissions: {}
 
 concurrency:
   group: submit-${{ github.event.issue.number }}
@@ -31,6 +29,14 @@ jobs:
       contains(github.event.issue.body, '### Exported collection zip')
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    # contents: branch + release; pull-requests: listing PR;
+    # issues: comment/close the submission; actions: dispatch
+    # validation. All required by this bot's job, scoped to it only.
+    permissions:
+      contents: write
+      issues: write
+      pull-requests: write
+      actions: write
     steps:
       - name: Check out main
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
